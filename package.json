@@ -3,6 +3,6 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "scripts": { "start": "node server.js", "dev": "node --watch server.js" },
+  "scripts": { "build:launch": "node scripts/build-launch.js", "check:media": "node scripts/check-media.js", "test": "node --test", "start": "node server.js", "dev": "node --watch server.js" },
   "engines": { "node": ">=18" }
 }

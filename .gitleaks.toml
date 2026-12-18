@@ -1,0 +1,18 @@
+[extend]
+useDefault = true
+
+[[rules]]
+id = "video-studio-credential"
+description = "Video Studio credential assignment"
+regex = '''(?i)\b(?:ADMIN_PASSWORD|QINIU_AK|QINIU_SK|AI_API_KEY|LEAD_WEBHOOK_SECRET)["']?[ \t]*[:=][ \t]*["']?([a-z0-9_+/=.!@#$%&*-]{8,})'''
+secretGroup = 1
+
+[[rules.allowlists]]
+regexTarget = "secret"
+regexes = ['''^replace-with-a-long-random-password$''']
+
+[[rules.allowlists]]
+condition = "AND"
+paths = ['''^test/leads\.test\.js$''']
+regexTarget = "line"
+regexes = ['''ADMIN_PASSWORD: password \}\);$''']

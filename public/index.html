@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AI 视频工坊 · Skill Studio｜把视频生产变成一套可复用的系统</title>
-<meta name="description" content="从一个打磨好的视频 Skill，到完整的自动化生产流程，再到替你交付成片。面向创作者、品牌与团队的短视频生产能力服务。">
+<title>AI 视频工坊 · Skill Studio｜短视频制作与自动化流程搭建</title>
+<meta name="description" content="为创作者、品牌和团队制作短视频，提供脚本、剪辑、单项 Skill 和自动化流程搭建。选择参考样片，咨询制作方案。">
 <meta property="og:title" content="AI 视频工坊 · Skill Studio">
-<meta property="og:description" content="把视频生产，变成一套可复用的系统。">
+<meta property="og:description" content="从一条短片，到持续出片。查看严师 App 宣传片和视频制作流程。">
 <meta name="theme-color" content="#0B0D10">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230B0D10'/%3E%3Crect x='7' y='7' width='18' height='18' fill='none' stroke='%23F0A64A'/%3E%3Cpath d='M14 12l7 4-7 4z' fill='%23F0A64A'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="assets/styles.css?v=story-scroll-2">
+<link rel="stylesheet" href="assets/styles.css?v=launch-2">
 </head>
 <body>
 <a class="skip-link" href="#main">跳到主要内容</a>
@@ -28,7 +28,7 @@
       <a href="#services">服务</a>
       <a href="#faq">常见问题</a>
     </nav>
-    <a class="btn btn--primary btn--sm header-cta" href="#contact" data-cta data-source="header" data-type="团队定制">提交制作需求</a>
+    <a class="btn btn--primary btn--sm header-cta" href="#contact" data-cta data-source="header">咨询制作</a>
     <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-menu" aria-label="打开菜单">
       <span aria-hidden="true"></span>
     </button>
@@ -39,7 +39,7 @@
     <a href="#skills">Skills</a>
     <a href="#services">服务</a>
     <a href="#faq">常见问题</a>
-    <a class="btn btn--primary" href="#contact" data-cta data-source="mobile-menu" data-type="团队定制">提交制作需求</a>
+    <a class="btn btn--primary" href="#contact" data-cta data-source="mobile-menu">提交制作需求</a>
   </div>
 </header>
 
@@ -48,71 +48,59 @@
   <section class="hero">
     <div class="wrap hero__grid">
       <div>
-        <span class="eyebrow">视频生产 · 流程与交付</span>
-        <h1>把视频生产，<br>变成一套<em>可复用</em>的系统。</h1>
-        <p class="hero__sub">从一个打磨好的 Skill，到完整自动化流程，再到替你交付成片。</p>
+        <span class="eyebrow">AI 短视频制作工作室</span>
+        <h1>从一条短片，<br>到<em>持续出片。</em></h1>
+        <p class="hero__sub">想推广产品？我们从脚本到剪辑交付成片。<br>想让团队自己做？我们帮你搭建视频生产流程。</p>
         <div class="hero__actions">
-          <a class="btn btn--primary" href="#works">看作品</a>
-          <a class="btn btn--ghost" href="#contact" data-cta data-source="hero" data-type="团队定制">聊聊你的需求</a>
+          <a class="btn btn--primary" href="#works">浏览作品 <span aria-hidden="true">↓</span></a>
+          <a class="btn btn--ghost" href="#contact" data-cta data-source="hero">咨询制作方案</a>
         </div>
-        <div class="hero__meta">
-          <div>交付形态<b>流程搭建 · 单 Skill · 成品视频 · 定制</b></div>
-          <div>质量关口<b>参数核对 + 人工复核</b></div>
-          <div>公开样片<b>5 条 · 4 类画面</b></div>
-        </div>
+        <!-- preview:start --><a class="hero__demo" href="#process" data-work="speakgo-walkthrough" aria-haspopup="dialog">
+          <span aria-hidden="true">▶</span> 看工作流实录 <small>06:50</small>
+        </a><!-- preview:end -->
       </div>
       <div class="player-shell">
-        <div class="player">
-          <video id="hero-video" src="assets/yanshi-promo-01.mp4" poster="assets/cover-hero.jpg"
-                 autoplay muted loop playsinline preload="metadata" aria-label="严师 App 宣传视频样片，8 秒竖屏"></video>
-          <span class="player__frame" aria-hidden="true"></span>
-          <span class="player__corner player__corner--tl" aria-hidden="true"></span>
-          <span class="player__corner player__corner--tr" aria-hidden="true"></span>
-          <span class="player__corner player__corner--bl" aria-hidden="true"></span>
-          <span class="player__corner player__corner--br" aria-hidden="true"></span>
-        </div>
-        <div class="player__bar">
-          <span><strong>SAMPLE</strong> / YANSHI-PROMO-01</span>
-          <span>8s · 9:16 · 1080P</span>
-          <button class="player__toggle" type="button" data-hero-toggle aria-pressed="true">
-            <svg viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="1" width="3" height="10" fill="currentColor"/><rect x="7" y="1" width="3" height="10" fill="currentColor"/></svg>
-            <span data-hero-toggle-label>暂停预览</span>
+        <div class="reel">
+          <!-- preview:start --><button class="reel__side" type="button" data-work="shizu-sweetpotato" aria-label="播放便利店烤红薯短片" aria-haspopup="dialog">
+            <img src="assets/works/poster-shizu.jpg" alt="">
+          </button><!-- preview:end -->
+          <button class="player" type="button" data-work="yanshi-promo-01" aria-label="播放严师 App 宣传片" aria-haspopup="dialog">
+            <video id="hero-video" src="assets/yanshi-promo-01.mp4" poster="assets/cover-hero.jpg"
+                   autoplay muted loop playsinline preload="metadata"></video>
+            <span class="player__title">严师 App <small>00:08</small></span>
           </button>
+          <!-- preview:start --><button class="reel__side" type="button" data-work="lushuifang-luwei" aria-label="播放川渝卤菜摊短片" aria-haspopup="dialog">
+            <img src="assets/works/poster-lushuifang.jpg" alt="">
+          </button><!-- preview:end -->
         </div>
-        <p class="player-shell__note">团队制作样片 · 静音循环预览</p>
+        <button class="player__toggle" type="button" data-hero-toggle aria-pressed="true">
+          <svg viewBox="0 0 16 16" aria-hidden="true"></svg>
+          <span data-hero-toggle-label>暂停预览</span>
+        </button>
       </div>
     </div>
   </section>
-
-  <div class="scroll-cue" aria-hidden="true"><span class="scroll-cue__line"></span><span>向下滚动，逐步了解</span></div>
-
-  <div class="strip">
-    <div class="wrap strip__inner">
-      <span class="strip__label">可交付环节</span>
-      <span>选题脚本</span><i>/</i><span>素材生成</span><i>/</i><span>剪辑包装</span><i>/</i><span>质量检查</span><i>/</i><span>人工复核</span><i>/</i><span>交付</span>
-    </div>
-  </div>
 
   <!-- WORKS -->
   <section class="section" id="works">
     <div class="wrap">
       <div class="section-head">
-        <span class="eyebrow">Works / 作品</span>
-        <h2>先看成片，再谈流程。</h2>
-        <p>五条可播放样片，按画面类型分开陈列：自有产品、情景短剧、AI 剧情短片，还有一条完整流程实录。标题和说明只写片子里能核实的内容——不冒充客户、不虚构成效，也不把画面里出现的门店说成我们的合作方。</p>
+        <span class="eyebrow">Selected works</span>
+        <h2>找到你想拍的那一条</h2>
+        <p>点开样片看完整视频，咨询时会自动附上你选的作品。</p>
       </div>
 
-      <div class="works__filter" role="group" aria-label="按类型筛选作品">
+      <!-- preview:start --><div class="works__filter" role="group" aria-label="按类型筛选作品">
         <button class="chip" type="button" data-filter="all" aria-pressed="true">全部<b>5</b></button>
-        <button class="chip" type="button" data-filter="product" aria-pressed="false">自有产品样片<b>1</b></button>
+        <button class="chip" type="button" data-filter="product" aria-pressed="false">产品宣传<b>1</b></button>
         <button class="chip" type="button" data-filter="drama" aria-pressed="false">情景短剧<b>1</b></button>
-        <button class="chip" type="button" data-filter="ai" aria-pressed="false">AI 剧情短片<b>2</b></button>
+        <button class="chip" type="button" data-filter="ai" aria-pressed="false">AI 短片<b>2</b></button>
         <button class="chip" type="button" data-filter="process" aria-pressed="false">流程实录<b>1</b></button>
-      </div>
+      </div><!-- preview:end -->
 
       <div class="works__grid" data-works-grid data-filter="all">
         <noscript>
-          <p class="works__noscript">播放样片需要启用 JavaScript。作品清单：严师 App 宣传视频（8 秒）／威陵大厦碰面指路（56 秒）／便利店烤红薯两种吃法（60 秒 · AI 剧情）／川渝卤菜凉拌（64 秒 · AI 情景）／SpeakGo 工作流实录（6 分 50 秒）。</p>
+          <p class="works__noscript">播放样片需要启用 JavaScript。</p>
         </noscript>
       </div>
 
@@ -121,10 +109,10 @@
       <div class="works__cta">
         <div>
           <span class="eyebrow">下一步</span>
-          <h3>你的视频，走同一条流水线。</h3>
+          <h3>没找到合适的参考？</h3>
           <p>说明产品、目标平台、时长和可用素材，我们先判断这件事该做成片、做 Skill，还是搭流程。</p>
         </div>
-        <a class="btn btn--ghost" href="#contact" data-cta data-source="works-cta" data-type="成品视频">说说你要做的那条</a>
+        <a class="btn btn--ghost" href="#contact" data-cta data-source="works-cta" data-type="成品视频">描述我的需求</a>
       </div>
     </div>
   </section>
@@ -135,7 +123,7 @@
       <div class="section-head">
         <span class="eyebrow">Pipeline / 自动化流程</span>
         <h2>自动的是重复劳动，<br>不是判断。</h2>
-        <p>节点之间的交接有输入输出约定，任何一步不合格就退回上一步。付费生成、事实核对、品牌与授权，始终由人在现场确认。</p>
+        <p>节点之间的交接有输入输出约定，发现问题就退回对应步骤。付费生成、事实核对、品牌与授权，始终由人在现场确认。</p>
       </div>
 
       <div class="process__track">
@@ -239,7 +227,7 @@
 
       <div class="skill-coming">
         <p>其他 Skill 正在打磨中，没有可验证的产物之前不会挂出来充数。你有想固定下来的环节，也可以直接提。</p>
-        <a class="btn btn--ghost btn--sm" href="#contact" data-cta data-source="skills-coming" data-type="团队定制">提一个想固定的环节</a>
+        <a class="btn btn--ghost btn--sm" href="#contact" data-cta data-source="skills-coming">提一个想固定的环节</a>
       </div>
     </div>
   </section>
@@ -255,7 +243,7 @@
       <div class="services__grid">
         <article class="service" data-index="01">
           <h3>成品视频</h3>
-          <p>你给产品事实和上线时间，我们出成片，附质检记录，可直接投放。</p>
+          <p>你给产品事实和上线时间，我们按约定平台规格交付成片、封面和质检记录。</p>
           <dl><div><dt>适合</dt><dd>有明确节点的推广片、新品片、应用商店预览</dd></div><div><dt>交付物</dt><dd>成片文件（竖屏/横屏）、封面帧、逐项质检记录</dd></div></dl>
           <a class="btn btn--ghost btn--sm" href="#contact" data-cta data-source="service-video" data-type="成品视频">咨询此服务</a>
         </article>
@@ -319,13 +307,13 @@
           <summary>价格和周期怎么定？</summary>
           <p>按交付形态和素材情况定，线上不标固定价。单条成片通常按条计，流程搭建与 Skill 按范围计。周期取决于素材是否齐备、是否需要多次重生成——这些在确认方案时会写成明确的节点。</p>
         </details>
-        <details>
+        <!-- preview:start --><details>
           <summary>作品区里那些门店，是你们的客户吗？</summary>
           <p>我们不在页面上这样写。严师是我们的自有产品；其余样片来自推广材料，片中出现的人物、门店与品牌属于画面内容本身，我们没有可对外声明的合作授权，所以只按画面类型和内容描述陈列。需要核对某条素材的来源，可以在沟通时索取清单。样片展示的是制作能力，不代表你的产品照做就有同样结果。</p>
-        </details>
+        </details><!-- preview:end -->
         <details>
           <summary>提交表单之后会发生什么？</summary>
-          <p>需求会进入我们的线索记录，由人工查看后通过你留下的微信、电话或邮箱联系你。表单只用于这次需求沟通，不会用于其他推送，也不会索要身份证、支付信息等无关资料。</p>
+          <p>本站按日期和推广编号汇总到站次数。需求会进入我们的线索记录，由人工查看后通过你留下的微信、电话或邮箱联系你。表单只用于这次需求沟通，不会用于其他推送，也不会索要身份证、支付信息等无关资料。</p>
         </details>
       </div>
     </div>
@@ -336,8 +324,8 @@
     <div class="wrap contact__grid">
       <div class="contact__lead">
         <span class="eyebrow">Contact / 联系</span>
-        <h2>告诉我们你要做什么视频，<br>以及现在卡在哪一步。</h2>
-        <p>需求写得越具体，第一次回复就越有用。不需要先确定预算。</p>
+        <h2>聊聊你想做的视频</h2>
+        <p>先说说你的产品和想触达的人。还没有脚本或预算，也可以直接咨询。</p>
         <ul class="contact__facts">
           <li><b>回复方式</b> 通过你留下的联系方式人工回复</li>
           <li><b>沟通内容</b> 范围、可行性与报价，先判断再报价</li>
@@ -358,49 +346,51 @@
             <input id="f-name" name="name" type="text" maxlength="60" autocomplete="name" placeholder="例如：李工 / 阿柯" required>
             <span class="field__error">请填写称呼</span>
           </div>
-          <div class="field" data-field="company">
-            <label for="f-company">公司 / 品牌</label>
-            <input id="f-company" name="company" type="text" maxlength="80" autocomplete="organization" placeholder="选填">
+          <div class="field" data-field="contact">
+            <label for="f-contact">联系方式<i aria-hidden="true">*</i></label>
+            <input id="f-contact" name="contact" required type="text" maxlength="120" placeholder="微信、手机或邮箱">
+            <span class="field__hint">仅用于本次沟通。</span>
+            <span class="field__error">请至少留下一种联系方式</span>
           </div>
-        </div>
-
-        <div class="field" data-field="contact">
-          <label for="f-contact">联系方式<i aria-hidden="true">*</i></label>
-          <input id="f-contact" name="contact" type="text" maxlength="120" placeholder="微信号 / 手机号 / 邮箱，任一种即可">
-          <span class="field__hint">只用于这次需求沟通，不会出现在公开页面。</span>
-          <span class="field__error">请至少留下一种联系方式</span>
         </div>
 
         <div class="field" data-field="need">
           <label for="f-need">需求说明<i aria-hidden="true">*</i></label>
-          <textarea id="f-need" name="need" maxlength="1500" placeholder="产品是什么、要投在哪个平台、需要多长、有没有素材、目前卡在哪一步。"></textarea>
-          <span class="field__error">请简单描述一下需求</span>
+          <textarea id="f-need" name="need" required minlength="6" maxlength="1500" placeholder="例如：想给记账 App 拍一条 30 秒抖音竖屏宣传片，突出一键记账，已有录屏。"></textarea>
+          <span class="field__error">请至少填写 6 个字</span>
         </div>
 
-        <div class="form__row">
-          <div class="field">
-            <label for="f-budget">预算范围</label>
-            <select id="f-budget" name="budget">
-              <option value="暂不确定">暂不确定</option>
-              <option value="1 万以内">1 万以内</option>
-              <option value="1–3 万">1–3 万</option>
-              <option value="3–6 万">3–6 万</option>
-              <option value="6 万以上">6 万以上</option>
-              <option value="按方案评估">按方案评估</option>
-            </select>
+        <details class="form__optional">
+          <summary>补充品牌、预算和交付时间（选填）</summary>
+          <div class="field" data-field="company">
+            <label for="f-company">公司 / 品牌</label>
+            <input id="f-company" name="company" type="text" maxlength="80" autocomplete="organization" placeholder="选填">
           </div>
-          <div class="field">
-            <label for="f-deadline">期望交付时间</label>
-            <input id="f-deadline" name="deadline" type="text" maxlength="40" placeholder="例如：两周内 / 下月上线">
+          <div class="form__row">
+            <div class="field">
+              <label for="f-budget">预算范围</label>
+              <select id="f-budget" name="budget">
+                <option value="暂不确定">暂不确定</option>
+                <option value="1 万以内">1 万以内</option>
+                <option value="1–3 万">1–3 万</option>
+                <option value="3–6 万">3–6 万</option>
+                <option value="6 万以上">6 万以上</option>
+                <option value="按方案评估">按方案评估</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="f-deadline">期望交付时间</label>
+              <input id="f-deadline" name="deadline" type="text" maxlength="40" placeholder="例如：两周内 / 下月上线">
+            </div>
           </div>
-        </div>
+        </details>
 
         <div class="hp" aria-hidden="true">
           <label for="f-website">Website</label>
           <input id="f-website" name="website" type="text" tabindex="-1" autocomplete="off">
         </div>
 
-        <input type="hidden" name="productType" data-h-product value="团队定制">
+        <input type="hidden" name="productType" data-h-product value="待确认">
         <input type="hidden" name="skill" data-h-skill value="">
         <input type="hidden" name="workId" data-h-work value="">
         <input type="hidden" name="source" data-h-source value="contact-form">
@@ -441,7 +431,8 @@
     </div>
     <div class="footer__bottom">
       <span>© <span data-year>2026</span> AI 视频工坊 · 样片为团队制作示例</span>
-      <span>本站不展示虚构客户、案例与效果数据</span>
+      <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">浙ICP备2026054006号-1</a>
+      <a href="https://beian.mps.gov.cn/#/query/webSearch?code=33018302002093" target="_blank" rel="noopener noreferrer">浙公网安备33018302002093号</a>
     </div>
   </div>
 </footer>
@@ -449,20 +440,21 @@
 <dialog class="work-dialog" id="work-dialog" aria-labelledby="work-dialog-title">
   <div class="work-dialog__grid">
     <div class="work-dialog__media">
+      <span data-video-error role="status" hidden>视频暂时无法播放，请重新打开或稍后再试。</span>
       <video id="dialog-video" controls playsinline preload="metadata"></video>
     </div>
     <div class="work-dialog__body">
       <button class="work-dialog__close" type="button" data-dialog-close aria-label="关闭">✕</button>
       <div class="work-dialog__tags" data-d-tags></div>
       <h3 id="work-dialog-title" data-d-title>作品</h3>
+      <a class="btn btn--primary btn--sm" href="#contact" id="dialog-cta" data-cta data-type="成品视频" data-workid="">做一条同规格的片子</a>
       <p data-d-desc></p>
       <p class="work-dialog__note" data-d-note hidden></p>
       <ul class="spec-list" data-d-specs></ul>
-      <a class="btn btn--primary btn--sm" href="#contact" id="dialog-cta" data-cta data-type="成品视频" data-workid="">做一条同规格的片子</a>
     </div>
   </div>
 </dialog>
 
-<script src="assets/app.js?v=story-scroll-1" defer></script>
+<script src="assets/app.js?v=launch-3" defer></script>
 </body>
 </html>

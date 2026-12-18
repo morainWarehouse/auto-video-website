@@ -1,0 +1,56 @@
+name: Video Studio CI
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: Node tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - run: npm test
+
+  secrets:
+    name: Sensitive data scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Reject private configuration and runtime data
+        run: |
+          files=$(git ls-files -- 'data/**' '.env' '.env.*' '**/.env' '**/.env.*' '*.pem' '*.key' ':!.env.example')
+          if [[ -n "$files" ]]; then
+            echo "::error::Private configuration, key files or runtime data are tracked."
+            exit 1
+          fi
+      - name: Scan reachable history with Gitleaks
+        run: |
+          archive="$RUNNER_TEMP/gitleaks.tar.gz"
+          curl -fsSL --retry 2 --max-time 60 -o "$archive" https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz
+          echo "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  $archive" | sha256sum -c -
+          tar -xzf "$archive" -C "$RUNNER_TEMP" gitleaks
+          # Verify that a dummy project credential triggers the scanner before scanning Git.
+          fixture=$(mktemp -d)
+          printf 'QINIU_SK=%s\n' "$(openssl rand -hex 20)" > "$fixture/probe.txt"
+          result=0
+          "$RUNNER_TEMP/gitleaks" dir --config .gitleaks.toml --redact=100 --exit-code 42 --no-banner "$fixture" 2>/dev/null || result=$?
+          if [[ "$result" != 42 ]]; then
+            echo "::error::Credential detection self-test failed."
+            exit 1
+          fi
+          "$RUNNER_TEMP/gitleaks" git --redact=100 --log-opts=HEAD --no-banner .

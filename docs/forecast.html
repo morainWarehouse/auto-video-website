@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>视频工坊 · 首月目标与测算</title>
+<style>
+*{box-sizing:border-box}
+body{background:#101318;color:#f4f3ef;font:16px/1.6 system-ui;margin:36px auto;width:min(1020px,92%);font-variant-numeric:tabular-nums}
+h1{font-size:clamp(24px,4vw,32px);margin:4px 0}
+h2{font-size:18px;margin:0}
+p,small,label{color:#c0c7d2;font-size:14px}
+p{margin:8px 0}
+section{background:#191d23;border:1px solid #333a44;border-radius:12px;padding:clamp(16px,3vw,26px);margin:18px 0}
+header,nav{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+header{justify-content:space-between;margin-bottom:16px}
+form,.results,.odds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.results{grid-template-columns:repeat(5,minmax(0,1fr));margin:20px 0}
+#actual{grid-template-columns:repeat(4,minmax(0,1fr));margin:14px 0}
+button,input{background:#12151a;border:1px solid #535968;border-radius:6px;color:#f4f3ef;font:inherit;font-size:14px;padding:7px 12px;min-height:40px}
+button{cursor:pointer}
+input{width:100%;margin-top:5px}
+button:hover,:focus-visible{outline:2px solid #f6b663}
+button[aria-pressed=true]{background:#ffc16c;border-color:#ffc16c;color:#171511}
+strong{font-size:clamp(22px,3.1vw,30px);color:#ffc16c;display:block;overflow-wrap:anywhere}
+.odds>div{border-left:2px solid #758897;padding:2px 0 2px 14px;font-size:15px}
+.odds strong{color:#f5f6fa}
+#risk{border-top:1px solid #414853;padding-top:18px}
+#basis{margin-bottom:12px}
+#progress{color:#ffc16c}
+small{display:block;margin-top:16px}
+@media(max-width:720px){
+  body{margin:20px auto}
+  form,.results,#actual{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .odds{grid-template-columns:1fr}
+  .odds>div{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  input{font-size:16px}
+}
+</style>
+<main>
+<h1>视频工坊 · 首月目标与测算</h1>
+<p>首条公开当天起算 30 天，按北京时间复盘。自然发布 8 条，争取 120 次到站、3 个独立有效咨询和首单。广告预算 0 元。</p>
+<section>
+  <header>
+    <h2>自然流量预测</h2>
+    <nav aria-label="情景假设"><button>低触达</button><button>基准</button><button>高触达</button><button>到站率减半</button></nav>
+  </header>
+  <form id="model" onsubmit="return false">
+    <label>发布次数<input required type="number" min="1"></label>
+    <label>单条平均播放<input required type="number" min="0" step="any"></label>
+    <label>播放到站率 %<input required type="number" min="0" max="100" step="any"></label>
+    <label>到站填表率 %<input required type="number" min="0" max="100" step="any"></label>
+    <label>表单有效率 %<input required type="number" min="0" max="100" step="any"></label>
+    <label>有效咨询成交率 %<input required type="number" min="0" max="100" step="any"></label>
+  </form>
+  <div aria-live="polite">
+    <div class="results"></div>
+    <div id="risk">
+      <h2>达标概率</h2>
+      <p id="basis"></p>
+      <div class="odds"></div>
+    </div>
+  </div>
+  <small>预设值是规划假设。播放跨平台累加，到站按访问次数计。假设每次到站独立、转化率固定，且至多产生一个新需求。表单有效率按去重后的有效需求数除以表单数计算，未计私信。成交指这批需求最终签单，无法据此判断首月签约或回款。</small>
+</section>
+<section>
+  <header><h2>实际进度核对</h2><button type="reset" form="actual">清空实绩</button></header>
+  <p>只填已核对的首月累计数，未知留空。同一内容的多次快照只算一条，表单和私信按需求合并。这里的数字不改变上方假设。</p>
+  <form id="actual" onsubmit="return false">
+    <label>公开内容 / 8 条<input type="number" min="0" placeholder="待核实"></label>
+    <label>到站 / 120 次<input type="number" min="0" placeholder="待核实"></label>
+    <label>有效咨询 / 3 个<input type="number" min="0" placeholder="待核实"></label>
+    <label>首月成交 / 争取 1 单<input type="number" min="0" placeholder="待核实"></label>
+  </form>
+  <p id="progress" role="status"></p>
+</section>
+<p>本页离线计算，不读取后台，不上传或保存数据。以平台公开链接、官网后台、跟进记录和订单凭据为准。</p>
+</main>
+<script>
+const model = document.querySelector('#model');
+const actual = document.querySelector('#actual');
+const presets = document.querySelectorAll('nav button');
+const scenarios = [[8,300,0.5,4,50,20], [8,1500,1,5,50,20], [8,4000,1.5,5,50,20], [8,1500,0.5,5,50,20]];
+const format = n => n.toLocaleString('zh-CN', {maximumFractionDigits: 3});
+const probability = p => p > 0 && p < .0005 ? '<0.1%' : p < 1 && p > .9995 ? '>99.9%' : (100*p).toFixed(1)+'%';
+const atLeastOne = (n, p) => n ? -Math.expm1(n * Math.log1p(-p)) : 0;
+
+function calculate(selected) {
+  presets.forEach((btn, i) => btn.setAttribute('aria-pressed', i === selected));
+  const results = document.querySelector('.results');
+  const risk = document.querySelector('#risk');
+  const [posts, views, ...rates] = [...model.elements].map(f => f.valueAsNumber);
+  if (!model.checkValidity() || posts * views > Number.MAX_SAFE_INTEGER) {
+    risk.hidden = true;
+    results.textContent = '请检查发布量、播放量和百分比。';
+    return;
+  }
+  risk.hidden = false;
+  const values = [posts * views];
+  for (const rate of rates) values.push(values.at(-1) * rate / 100);
+  results.innerHTML = ['合计播放','预计到站','预计表单','有效咨询期望','后续订单期望']
+    .map((label,i) => '<div>'+label+'<strong>'+format(values[i])+'</strong></div>').join('');
+
+  // 固定到站数后，用二项分布计算有效咨询恰为 0、1、2 个的概率。
+  const n = Math.round(values[1]);
+  const valid = rates[1] / 100 * (rates[2] / 100);
+  const win = rates[3] / 100;
+  const miss = 1 - valid;
+  const one = n >= 1 ? n * valid * miss ** (n-1) : 0;
+  const two = n >= 2 ? n * (n-1) / 2 * valid ** 2 * miss ** (n-2) : 0;
+  const threePlus = n >= 3 ? Math.max(0, atLeastOne(n, valid) - one - two) : 0;
+  const won = atLeastOne(n, valid * win);
+  // 成交来自有效咨询，不能直接将两个达标概率相乘。
+  const both = n >= 3 ? Math.max(0, won - one * win - two * atLeastOne(2, win)) : 0;
+  document.querySelector('#basis').textContent = '假设实际到站为 '+format(n)+' 次（预计到站取整）。未计入流量本身的波动。';
+  const odds = [threePlus, won, both];
+  document.querySelector('.odds').innerHTML = ['至少 3 个有效咨询','至少 1 笔后续成交','两项同时达到']
+    .map((label,i) => '<div>'+label+'<strong>'+probability(odds[i])+'</strong></div>').join('');
+}
+presets.forEach((button, i) => button.onclick = () => {
+  [...model.elements].forEach((field, j) => field.value = scenarios[i][j]);
+  calculate(i);
+});
+model.oninput = () => calculate();
+presets[1].click();
+
+function checkProgress() {
+  const output = document.querySelector('#progress');
+  if (!actual.checkValidity()) {
+    output.textContent = '请输入非负整数，未知请留空。';
+    return;
+  }
+  const [posts, visits, qualified, orders] = [...actual.querySelectorAll('input')].map(f => f.valueAsNumber);
+  if (orders > qualified) {
+    output.textContent = '成交多于有效咨询，请核对是否混入历史订单或漏记有效需求。';
+    return;
+  }
+  const targets = [8,120,3,1];
+  const notes = [posts, visits, qualified, orders].map((value,i) =>
+    ['发布','到站','有效咨询','首单'][i] + (Number.isNaN(value) ? '待核' :
+      value >= targets[i] ? '已达到' : '还差' + (targets[i] - value) + ['条','次','个','单'][i]));
+  if (posts < 8 && visits < 120) {
+    const needed = Math.ceil(10 * (120 - visits) / (8 - posts)) / 10;
+    notes.push('若只靠剩余内容，每条平均还需带来 ' + needed + ' 次到站');
+  }
+  output.textContent = notes.join(' · ');
+}
+actual.oninput = checkProgress;
+actual.onreset = () => setTimeout(checkProgress, 0);
+checkProgress();
+</script>
+</html>

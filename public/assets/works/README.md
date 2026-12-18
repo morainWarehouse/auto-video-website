@@ -1,6 +1,6 @@
 # works/ 素材索引
 
-这里的 4 条 MP4 与 4 张封面来自 `/Volumes/T7/公司产品/推广材料/`，逐条内容核对、页面口径与未做处理说明统一维护在仓库根目录的 [`docs-works-assets.md`](../../../docs-works-assets.md)。
+这里的 4 条 MP4 与 4 张封面来自 `推广材料/`，逐条内容核对、页面口径与未做处理说明统一维护在仓库根目录的 [`docs-works-assets.md`](../../../docs-works-assets.md)。
 
 命名与页面 id 一致，方便 `public/assets/app.js` 里的作品数据引用：
 

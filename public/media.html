@@ -5,22 +5,23 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>媒体库 · AI 视频工坊后台</title>
-<link rel="stylesheet" href="assets/styles.css">
-<link rel="stylesheet" href="assets/admin.css">
+<link rel="stylesheet" href="/assets/styles.css">
+<link rel="stylesheet" href="/assets/admin.css">
 </head>
 <body class="admin-body">
 <header class="admin-top">
   <div class="admin-top__left">
-    <a class="brand" href="index.html" title="返回网站"><span class="brand__mark" aria-hidden="true"></span><span class="brand__text">AI 视频工坊<span>OPS</span></span></a>
+    <a class="brand" href="/" title="返回网站"><span class="brand__mark" aria-hidden="true"></span><span class="brand__text">AI 视频工坊<span>OPS</span></span></a>
     <span class="admin-top__sep" aria-hidden="true"></span><h1>媒体库</h1>
-    <nav class="admin-nav" aria-label="后台页面"><a class="admin-nav__link" href="/admin">订单线索</a><a class="admin-nav__link" href="/admin/media" aria-current="page">媒体库</a></nav>
+    <nav class="admin-nav" aria-label="后台页面"><a class="admin-nav__link" href="/admin">订单线索</a><a class="admin-nav__link" href="/admin/projects">制作台</a>
+      <a class="admin-nav__link" href="/admin/media" aria-current="page">媒体库</a></nav>
   </div>
-  <div class="admin-top__right"><span class="admin-mode" data-auth-mode>鉴权状态读取中…</span><a class="btn btn--ghost btn--sm" href="index.html" target="_blank" rel="noopener">查看网站</a><button class="btn btn--ghost btn--sm" type="button" data-refresh>刷新</button></div>
+  <div class="admin-top__right"><span class="admin-mode" data-auth-mode>鉴权状态读取中…</span><a class="btn btn--ghost btn--sm" href="/" target="_blank" rel="noopener">查看网站</a><button class="btn btn--ghost btn--sm" type="button" data-refresh>刷新</button></div>
 </header>
 <div class="admin-banner" data-banner hidden></div>
 <main class="media-admin">
   <section class="media-upload panel-block">
-    <div><p class="eyebrow">OBJECT STORAGE · VIDEO-STUDIO</p><h2>上传作品</h2><p class="admin-sub" data-storage-status>正在检查七牛存储配置…</p></div>
+    <div><p class="eyebrow">MEDIA STORAGE · VIDEO-STUDIO</p><h2>上传作品</h2><p class="admin-sub" data-storage-status>正在检查存储配置…</p></div>
     <form data-media-form>
       <div class="media-form-grid">
         <label class="panel-field">作品视频<input name="video" type="file" accept="video/mp4,video/webm,video/quicktime,.m4v" required></label>
@@ -30,13 +31,13 @@
         <label class="panel-field">视频时长<input name="duration" maxlength="30" placeholder="例如：01:24"></label>
         <label class="panel-field">简介<input name="description" maxlength="500" placeholder="简要说明作品场景与亮点"></label>
       </div>
-      <label class="media-publish"><input name="published" type="checkbox" checked> 上传后发布到网站作品集</label>
+      <label class="media-publish"><input name="published" type="checkbox"> 上传后发布到网站作品集</label>
       <div class="media-upload-actions"><button class="btn btn--primary" type="submit" data-submit>上传并保存</button><span class="admin-sub" data-upload-progress></span></div>
     </form>
   </section>
   <section class="media-library"><div class="media-library__head"><div><p class="eyebrow">LIBRARY</p><h2>已管理的作品</h2></div><span class="admin-sub" data-media-count></span></div><div class="media-admin-grid" data-media-list></div><div class="admin-state" data-media-state>正在读取媒体库…</div></section>
 </main>
 <div class="admin-toast" data-toast role="status" aria-live="polite"></div>
-<script src="assets/media-admin.js" defer></script>
+<script src="/assets/media-admin.js?v=3" defer></script>
 </body>
 </html>

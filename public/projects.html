@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>制作台 · AI 视频工坊</title>
+<link rel="stylesheet" href="/assets/styles.css">
+<link rel="stylesheet" href="/assets/admin.css?v=launch-3">
+<link rel="stylesheet" href="/assets/projects.css?v=launch-3">
+<script defer src="/assets/projects.js?v=launch-3"></script>
+</head>
+<body class="admin-body">
+<header class="admin-top">
+  <div class="admin-top__left">
+    <a class="brand" href="/"><span class="brand__mark" aria-hidden="true"></span><span class="brand__text">AI 视频工坊<span>OPS</span></span></a>
+    <nav class="admin-nav" aria-label="后台页面">
+      <a class="admin-nav__link" href="/admin">订单线索</a>
+      <a class="admin-nav__link" href="/admin/projects" aria-current="page">制作台</a>
+      <a class="admin-nav__link" href="/admin/media">媒体库</a>
+    </nav>
+  </div>
+  <button class="btn btn--ghost btn--sm" id="refresh" aria-label="刷新项目"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M20 10a8 8 0 1 0-1 6M20 4v6h-6"/></svg><span>刷新项目</span></button>
+</header>
+<main>
+  <div class="heading"><h1>制作工作台</h1><div id="counts" role="group" aria-label="快速筛选"></div></div>
+  <p id="notice" role="status">正在读取项目…</p>
+  <div class="workspace">
+    <aside>
+      <label><strong>项目列表</strong><select id="filter" aria-label="筛选项目状态"><option value="">全部状态</option>
+        <option>待开始</option><option>制作中</option><option>受阻</option><option>待验收</option><option>已验收</option>
+      </select></label>
+      <select id="switch" aria-label="切换项目"></select>
+      <nav id="list" aria-label="制作项目"></nav>
+    </aside>
+    <article id="detail" aria-label="项目详情"></article>
+  </div>
+</main>
+</body>
+</html>

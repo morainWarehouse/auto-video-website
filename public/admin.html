@@ -6,14 +6,14 @@
 <meta name="robots" content="noindex, nofollow">
 <title>订单线索 · AI 视频工坊后台</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230B0D10'/%3E%3Crect x='7' y='7' width='18' height='18' fill='none' stroke='%23F0A64A'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="assets/styles.css">
-<link rel="stylesheet" href="assets/admin.css">
+<link rel="stylesheet" href="/assets/styles.css">
+<link rel="stylesheet" href="/assets/admin.css?v=launch-4">
 </head>
 <body class="admin-body">
 
 <header class="admin-top">
   <div class="admin-top__left">
-    <a class="brand" href="index.html" title="返回网站">
+    <a class="brand" href="/" title="返回网站">
       <span class="brand__mark" aria-hidden="true"></span>
       <span class="brand__text">AI 视频工坊<span>OPS</span></span>
     </a>
@@ -21,12 +21,13 @@
     <h1>订单线索</h1>
     <nav class="admin-nav" aria-label="后台页面">
       <a class="admin-nav__link" href="/admin">订单线索</a>
+      <a class="admin-nav__link" href="/admin/projects">制作台</a>
       <a class="admin-nav__link" href="/admin/media">媒体库</a>
     </nav>
   </div>
   <div class="admin-top__right">
     <span class="admin-mode" data-auth-mode>鉴权状态读取中…</span>
-    <a class="btn btn--ghost btn--sm" href="index.html" target="_blank" rel="noopener">查看网站</a>
+    <a class="btn btn--ghost btn--sm" href="/" target="_blank" rel="noopener">查看网站</a>
     <button class="btn btn--ghost btn--sm" type="button" data-refresh>刷新</button>
     <a class="btn btn--primary btn--sm" href="/api/leads.csv" data-export>导出 CSV</a>
   </div>
@@ -42,10 +43,42 @@
   <div class="stat"><span class="stat__k">Webhook 待重试</span><b data-stat="webhookFailures">–</b></div>
 </section>
 
+<details class="delivery promotion">
+  <summary>推广运营 · 制作链接与查看渠道成效</summary>
+  <form data-promo>
+    <label>官网地址<input name="site" type="url" required></label>
+    <label>渠道<input name="utm_source" value="douyin" required pattern="[a-z0-9_]{1,60}"></label>
+    <label>形式<select name="utm_medium"><option value="video">视频</option><option value="note">图文</option><option value="profile">主页</option><option value="referral">转介绍</option></select></label>
+    <label>活动<input name="utm_campaign" value="studio_launch_01" required pattern="[a-z0-9_]{1,60}"></label>
+    <label>内容编号<input name="utm_content" value="w1_scene" required pattern="[a-z0-9_]{1,60}"></label>
+    <label>落地位置<select name="section"><option value="works">作品</option><option value="process">流程</option><option value="services">服务</option><option value="skills">技能</option><option value="faq">常见问题</option><option value="contact">咨询</option></select></label>
+    <button class="btn btn--primary btn--sm">生成推广链接</button>
+  </form>
+  <p>渠道、活动和内容编号请用小写英文字母、数字或下划线。公开使用前请验证官网地址和平台允许的入口。</p>
+  <div data-promo-result hidden>
+    <input readonly aria-label="推广链接"><button type="button" class="btn btn--ghost btn--sm">复制链接</button>
+  </div>
+  <div role="status" data-promo-status></div>
+  <h3>渠道成效 · 从到站到成交</h3>
+  <p>按北京时间汇总全部页。同一标签页连续 30 分钟内重复打开同一来源计一次，切换来源另计。表单率为同期咨询条数除以到站次数，可能超过 100%。筛选状态、产品、Skill 或搜索非渠道字段时不计算对应到站。成交按有客户凭据的订单统计，金额单位为元，归入主咨询提交日和渠道。</p>
+  <div class="report-wrap">
+    <table><thead><tr><th>渠道</th><th>形式</th><th>活动</th><th>内容</th><th>到站</th><th>咨询</th><th>表单率</th><th>立项</th><th>验收</th><th>成交</th><th>有效</th><th>重复</th><th>报价</th><th>客户验收</th><th>成交额</th><th>实收</th><th>待收</th></tr></thead>
+      <tbody data-campaigns></tbody>
+    </table>
+  </div>
+</details>
+
+<details class="delivery" data-delivery>
+  <summary>Webhook 投递记录 · 查看失败详情与重试</summary>
+  <div role="status" data-delivery-status></div>
+  <ul data-failures></ul>
+  <button class="btn btn--primary btn--sm" type="button" data-retry hidden>重试全部失败投递</button>
+</details>
+
 <div class="admin-toolbar">
   <div class="admin-search">
     <label class="sr-only" for="q">搜索线索</label>
-    <input id="q" type="search" placeholder="搜索编号 / 称呼 / 联系方式 / 需求 / Skill" autocomplete="off">
+    <input id="q" type="search" placeholder="搜索编号 / 称呼 / 联系方式 / 需求 / 活动" autocomplete="off">
   </div>
   <label class="admin-filter"><span>状态</span>
     <select id="f-status">
@@ -63,6 +96,7 @@
       <option>单项 Skill</option>
       <option>成品视频</option>
       <option>团队定制</option>
+      <option>待确认</option>
     </select>
   </label>
   <label class="admin-filter"><span>Skill</span>
@@ -123,6 +157,6 @@
 
 <div class="admin-toast" data-toast role="status" aria-live="polite"></div>
 
-<script src="assets/admin.js" defer></script>
+<script src="/assets/admin.js?v=launch-5" defer></script>
 </body>
 </html>
