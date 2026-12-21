@@ -3,8 +3,8 @@ import { readFileSync } from 'node:fs';
 
 let operation = 'config';
 try {
-  const origin = process.argv[2] ?? 'https://video.morain.xin';
-  if (process.argv.length > 3 || (origin !== 'https://video.morain.xin' && !/^http:\/\/127\.0\.0\.1:\d+$/.test(origin))) throw Error();
+  const origin = process.argv[2] ?? 'https://m.morain.xin';
+  if (process.argv.length > 3 || (origin !== 'https://m.morain.xin' && !/^http:\/\/127\.0\.0\.1:\d+$/.test(origin))) throw Error();
   const config = readFileSync(0, 'utf8');
   const user = /^ADMIN_USER=([^\r\n:]+)$/m.exec(config)?.[1];
   const password = /^ADMIN_PASSWORD=([^\r\n]+)$/m.exec(config)?.[1];

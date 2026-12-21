@@ -30,7 +30,7 @@ node --env-file=.env.video-admin server.js
 
 使用私有空间，配置文件仅限服务账号读取。显式设置 `QINIU_BUCKET`、`QINIU_AK` 和 `QINIU_SK`，用 `QINIU_PREFIX` 隔离本站对象。不要把真实配置提交到 Git。
 
-杭州站点使用 `MEDIA_STORAGE=qiniu-s3`。后台上传 MP4 和 JPG 或 PNG 封面，服务端校验后写入七牛，作品下架后保留原文件。旧版直传还需配置 `QINIU_DOMAIN` 和对应区域的 `QINIU_REGION`。详见[上线说明](docs/launch.md)。
+杭州站点使用 `MEDIA_STORAGE=qiniu-s3`。后台上传 MP4 和 JPG 或 PNG 封面，服务端校验后写入七牛，作品下架后保留原文件。旧版直传还需配置 `QINIU_DOMAIN=https://m.morain.xin` 和对应区域的 `QINIU_REGION`；服务器 `.env` 也要同步更新，七牛空间需已绑定并启用该自定义域名。详见[上线说明](docs/launch.md)。
 
 媒体接口：`GET /api/public/works`（仅已发布作品）；后台 `GET /api/media`、`POST /api/media/upload-token`、`POST /api/media`、`DELETE /api/media/:id` 均需要管理员鉴权。
 
