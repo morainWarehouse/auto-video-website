@@ -7,7 +7,10 @@ for (const file of ['index.html', 'assets/app.js', 'assets/styles.css']) {
   const source = await readFile(join(root, file), 'utf8');
   for (const match of source.matchAll(/assets\/[\w/-]+\.(?:mp4|webm|jpe?g|webp|png)\b/gi)) assets.add(match[0]);
 }
-if (!assets.size) throw Error('未检测到站内媒体引用，请检查发布目录');
+if (!assets.size) {
+  console.log('当前发布包使用流程图形展示，没有需要随包检查的本地媒体文件');
+  process.exit(0);
+}
 let missing = 0;
 for (const file of assets) {
   const info = await stat(join(root, file)).catch(() => null);

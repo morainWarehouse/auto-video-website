@@ -101,26 +101,6 @@
      —— 不写客户名、不写效果数据；AI 生成的在片内已标注
      ============================================================ */
   const WORKS = [
-    {
-      id: 'yanshi-promo-01',
-      cat: 'product',
-      catLabel: '自有产品样片',
-      flag: 'QC PASS',
-      badge: '8s',
-      title: '严师 App · 指尖的停顿',
-      short: '用手指悬停的一秒，讲清产品在什么时候帮到用户。',
-      desc: '品牌宣传样片。拍摄对象是「打开短视频 App 前的那一秒」，全片不出现真人正脸，字幕只用一条已批准的品牌文案；成片 1080×1920、8 秒，质检项为分辨率、时长、画幅与字幕文案。',
-      note: '严师是我们的自有产品；片中字幕为该产品已批准的对外文案。样片展示的是制作能力，不代表你的产品照做会得到同样结果。',
-      specs: [
-        ['时长', '8 秒'], ['画幅', '9:16 竖屏'], ['分辨率', '1080 × 1920'],
-        ['格式', 'MP4 / H.264'], ['制作', '严师短视频生产 Skill'],
-        ['质检', '分辨率 / 时长 / 画幅 / 文案 逐项通过'],
-      ],
-      src: 'assets/yanshi-promo-01.mp4',
-      poster: 'assets/cover-work.jpg',
-      ctaType: '成品视频',
-      ctaLabel: '做一条同规格的片子',
-    },
     /* preview:start */
     {
       id: 'weiling-building',
@@ -241,17 +221,18 @@
       if (!response.ok) return;
       const data = await response.json();
       if (request !== worksRequest || !Array.isArray(data.items)) return;
-      if (JSON.stringify(remoteItems) === JSON.stringify(data.items)) return;
+      const publicItems = data.items.filter((item) => item.id !== 'yanshi-promo-01' && !/严师|yanshi/i.test(`${item.title || ''} ${item.category || ''} ${item.description || ''}`));
+      if (JSON.stringify(remoteItems) === JSON.stringify(publicItems)) return;
       for (const { id } of remoteItems) {
         workById.delete(id);
         grid.querySelector(`[data-work="${CSS.escape(id)}"]`)?.closest('.work-card')?.remove();
-        if (dialog?.open && dCta?.dataset.workid === id && !data.items.some(item => item.id === id)) {
+        if (dialog?.open && dCta?.dataset.workid === id && !publicItems.some(item => item.id === id)) {
           closeDialog();
           dialogVideo?.removeAttribute('src');
           dialogVideo?.load();
         }
       }
-      remoteItems = data.items;
+      remoteItems = publicItems;
       // 公开接口只返回已发布作品，不包含后台的 published 字段。
       const categories = new Map([['情景短剧', 'drama'], ['流程实录', 'process'], ['产品宣传', 'product']]);
       remoteItems.slice().reverse().forEach((item) => {

@@ -11,8 +11,7 @@ await mkdir(join(out, 'scripts'));
 const files = [
   'package.json', 'server.js', 'kodo.js', 'review.js', 'sales.js', 'production.js', 'proposal.js', 'scripts/check-media.js',
   'public/admin.html', 'public/media.html', 'public/projects.html',
-  ...['admin.css', 'admin.js', 'media-admin.js', 'projects.css', 'projects.js', 'styles.css',
-    'cover-hero.jpg', 'cover-work.jpg', 'cover-skill.jpg', 'yanshi-promo-01.mp4'].map(name => 'public/assets/' + name),
+  ...['admin.css', 'admin.js', 'media-admin.js', 'projects.css', 'projects.js', 'styles.css'].map(name => 'public/assets/' + name),
 ];
 for (const file of files) await copyFile(file, join(out, file));
 for (const file of ['public/index.html', 'public/assets/app.js']) {

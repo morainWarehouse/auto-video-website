@@ -191,6 +191,23 @@ html.has-scroll-reveal main > section:not(.hero,.is-revealed,.is-past) { opacity
 .hero__demo span, .hero__demo:hover { color: var(--amber); }
 .hero__demo small, .player__title small { font: 11px var(--font-mono); opacity: .75; }
 .player-shell { position: relative; text-align: center; }
+.workflow-showcase {
+  position: relative; width: min(100%, 620px); aspect-ratio: 1.12; margin: auto; padding: clamp(22px, 3.5vw, 44px);
+  overflow: hidden; border: 1px solid #ffffff20; border-radius: 18px;
+  background: radial-gradient(ellipse at 78% 20%, #d99a4430, transparent 43%), linear-gradient(145deg, #171a1d, #0d0f12 70%);
+  box-shadow: 0 28px 65px #0008, inset 0 1px #ffffff0c; text-align: left;
+}
+.workflow-showcase__top { display: flex; justify-content: space-between; color: var(--ink-3); font: 11px var(--font-mono); letter-spacing: .12em; }
+.workflow-showcase__top span:last-child { color: var(--amber); letter-spacing: .04em; }
+.workflow-showcase__line { position: absolute; left: 62px; top: 92px; bottom: 88px; width: 1px; background: linear-gradient(var(--amber), #b6753870 70%, transparent); }
+.workflow-showcase__steps { position: relative; display: grid; gap: clamp(9px, 1.5vw, 17px); margin: clamp(24px, 4vw, 48px) 0 0; padding: 0; list-style: none; }
+.workflow-showcase__steps li { display: grid; grid-template-columns: 28px minmax(102px, .8fr) 1.2fr; align-items: baseline; gap: 12px; }
+.workflow-showcase__steps b { color: var(--amber); font: 11px var(--font-mono); }
+.workflow-showcase__steps span { color: var(--ink); font-size: clamp(13px, 1.3vw, 16px); font-weight: 600; }
+.workflow-showcase__steps small { color: var(--ink-3); font-size: clamp(11px, 1vw, 13px); }
+.workflow-showcase__human span { color: var(--amber); }
+.workflow-showcase__link { display: inline-flex; gap: 10px; align-items: center; margin: clamp(18px, 3vw, 30px) 0 0 40px; color: var(--ink-2); font-size: 13px; }
+.workflow-showcase__link span { color: var(--amber); }
 .reel { display: grid; place-items: center; }
 .reel button {
   grid-area: 1 / 1; width: 44%; padding: 0; border: 1px solid #ffffff38; border-radius: 18px;
@@ -382,6 +399,16 @@ html.has-scroll-reveal main > section:not(.hero,.is-revealed,.is-past) { opacity
   display: flex; flex-direction: column;
 }
 .skill-card__media img { width: 100%; height: 100%; max-height: 440px; object-fit: cover; opacity: .85; }
+.skill-card__media--pipeline { min-height: 360px; align-items: center; justify-content: center; padding: 28px; background: radial-gradient(ellipse at 50% 0%, #d99a4422, transparent 58%), #0d0f12; }
+.pipeline-board { width: 100%; max-width: 440px; }
+.pipeline-board__label { color: var(--ink-3); font: 10px var(--font-mono); letter-spacing: .14em; }
+.pipeline-board__nodes { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 7px; margin: 32px 0 24px; }
+.pipeline-board__nodes span, .pipeline-board__nodes strong { padding: 9px 11px; border: 1px solid #ffffff22; border-radius: 4px; color: var(--ink); font-size: 12px; font-weight: 500; background: #171a1d; }
+.pipeline-board__nodes strong { border-color: #d99a4470; color: var(--amber); }
+.pipeline-board__nodes i { color: var(--amber); font-style: normal; font-size: 12px; }
+.pipeline-board p { color: var(--ink-3); font-size: 13px; line-height: 1.8; }
+.pipeline-board a { display: inline-flex; gap: 8px; margin-top: 10px; color: var(--ink-2); font-size: 13px; }
+.pipeline-board a span { color: var(--amber); }
 .skill-card__media-btn {
   position: absolute; inset: 0; border: 0; background: rgba(8, 9, 12, .25);
   display: grid; place-items: center; transition: background .25s var(--ease);

@@ -6,7 +6,7 @@
 <title>AI 视频工坊 · Skill Studio｜短视频制作与自动化流程搭建</title>
 <meta name="description" content="为创作者、品牌和团队制作短视频，提供脚本、剪辑、单项 Skill 和自动化流程搭建。选择参考样片，咨询制作方案。">
 <meta property="og:title" content="AI 视频工坊 · Skill Studio">
-<meta property="og:description" content="从一条短片，到持续出片。查看严师 App 宣传片和视频制作流程。">
+<meta property="og:description" content="从需求简报、脚本、生成、剪辑到质检交付，查看完整视频生产流程与可复用 Skill。">
 <meta name="theme-color" content="#0B0D10">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230B0D10'/%3E%3Crect x='7' y='7' width='18' height='18' fill='none' stroke='%23F0A64A'/%3E%3Cpath d='M14 12l7 4-7 4z' fill='%23F0A64A'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="assets/styles.css?v=launch-2">
@@ -60,23 +60,19 @@
         </a><!-- preview:end -->
       </div>
       <div class="player-shell">
-        <div class="reel">
-          <!-- preview:start --><button class="reel__side" type="button" data-work="shizu-sweetpotato" aria-label="播放便利店烤红薯短片" aria-haspopup="dialog">
-            <img src="assets/works/poster-shizu.jpg" alt="">
-          </button><!-- preview:end -->
-          <button class="player" type="button" data-work="yanshi-promo-01" aria-label="播放严师 App 宣传片" aria-haspopup="dialog">
-            <video id="hero-video" src="assets/yanshi-promo-01.mp4" poster="assets/cover-hero.jpg"
-                   autoplay muted loop playsinline preload="metadata"></video>
-            <span class="player__title">严师 App <small>00:08</small></span>
-          </button>
-          <!-- preview:start --><button class="reel__side" type="button" data-work="lushuifang-luwei" aria-label="播放川渝卤菜摊短片" aria-haspopup="dialog">
-            <img src="assets/works/poster-lushuifang.jpg" alt="">
-          </button><!-- preview:end -->
+        <div class="workflow-showcase" aria-label="完整视频制作流程：需求简报、选题脚本、素材生成、剪辑包装、质量检查、人工复核交付">
+          <div class="workflow-showcase__top"><span>VIDEO PRODUCTION</span><span>完整制作流程</span></div>
+          <div class="workflow-showcase__line" aria-hidden="true"></div>
+          <ol class="workflow-showcase__steps">
+            <li><b>01</b><span>需求简报</span><small>目标 · 平台 · 素材</small></li>
+            <li><b>02</b><span>选题脚本</span><small>创意 · 镜头 · 文案</small></li>
+            <li><b>03</b><span>素材生成</span><small>拍摄 · AI · 资产</small></li>
+            <li><b>04</b><span>剪辑包装</span><small>节奏 · 字幕 · 声音</small></li>
+            <li><b>05</b><span>质量检查</span><small>画幅 · 时长 · 内容</small></li>
+            <li class="workflow-showcase__human"><b>06</b><span>人工复核交付</span><small>确认 · 记录 · 归档</small></li>
+          </ol>
+          <a class="workflow-showcase__link" href="#process">查看每一步怎么做 <span aria-hidden="true">↓</span></a>
         </div>
-        <button class="player__toggle" type="button" data-hero-toggle aria-pressed="true">
-          <svg viewBox="0 0 16 16" aria-hidden="true"></svg>
-          <span data-hero-toggle-label>暂停预览</span>
-        </button>
       </div>
     </div>
   </section>
@@ -91,8 +87,7 @@
       </div>
 
       <!-- preview:start --><div class="works__filter" role="group" aria-label="按类型筛选作品">
-        <button class="chip" type="button" data-filter="all" aria-pressed="true">全部<b>5</b></button>
-        <button class="chip" type="button" data-filter="product" aria-pressed="false">产品宣传<b>1</b></button>
+        <button class="chip" type="button" data-filter="all" aria-pressed="true">全部<b>4</b></button>
         <button class="chip" type="button" data-filter="drama" aria-pressed="false">情景短剧<b>1</b></button>
         <button class="chip" type="button" data-filter="ai" aria-pressed="false">AI 短片<b>2</b></button>
         <button class="chip" type="button" data-filter="process" aria-pressed="false">流程实录<b>1</b></button>
@@ -186,7 +181,7 @@
             <span class="tag tag--live">在售</span>
             <span class="tag">视频 · 品牌约束 · 质检</span>
           </div>
-          <h3>严师短视频生产 Skill</h3>
+          <h3>短视频全流程生产 Skill</h3>
           <p class="skill-card__summary">
             按品牌约束生成可执行的任务 Brief，通过 WorkBuddy 执行生成，再用质检脚本逐项核对成片。
             它把「这条视频是怎么做出来的」写成流程，而不是一句一次性提示词；遇到登录、额度不清、规格不支持等情况会停下来等人。
@@ -195,33 +190,37 @@
             <div>
               <h4>输入</h4>
               <ul>
-                <li>产品事实与品牌约束（可用文案、禁用表述）</li>
-                <li>创意角度：悬停的那一秒 / 自我追问 / 本地隐私</li>
-                <li>时长、画幅、清晰度、分镜数量</li>
+                <li>产品资料、目标受众与传播目标</li>
+                <li>平台、时长、画幅与可用素材</li>
+                <li>品牌口径、审核人和交付要求</li>
               </ul>
             </div>
             <div>
               <h4>输出</h4>
               <ul>
-                <li>任务 Brief 与生成提示词</li>
-                <li>竖屏成片 1080×1920（MP4）</li>
-                <li>质检记录：分辨率 / 时长 / 画幅 / 文案</li>
+                <li>可执行 Brief、脚本与镜头清单</li>
+                <li>成片、字幕与平台发布素材</li>
+                <li>质检记录和人工复核结果</li>
               </ul>
             </div>
           </div>
           <div class="skill-card__foot">
-            <a class="btn btn--primary btn--sm" href="#contact" data-cta data-source="skill-yanshi" data-type="单项 Skill" data-skill="严师短视频生产 Skill">咨询这个 Skill</a>
+            <a class="btn btn--primary btn--sm" href="#contact" data-cta data-source="skill-video-production" data-type="单项 Skill" data-skill="短视频全流程生产 Skill">咨询这个 Skill</a>
             <div class="skill-card__tags">
-              <span class="tag">适合：应用 / 工具类产品</span>
-              <span class="tag">1 条起做</span>
+            <span class="tag">适合：需要稳定出片的团队</span>
+            <span class="tag">从 Brief 到交付</span>
             </div>
           </div>
         </div>
-        <div class="skill-card__media">
-          <img src="assets/cover-skill.jpg" alt="该 Skill 产出样片画面">
-          <button class="skill-card__media-btn" type="button" data-work="yanshi-promo-01" aria-haspopup="dialog">
-            <span>▶ 播放产出样片 · 8s</span>
-          </button>
+        <div class="skill-card__media skill-card__media--pipeline">
+          <div class="pipeline-board" aria-label="Brief 输入、脚本拆解、素材与生成、剪辑包装、质量检查、人工确认、交付归档">
+            <span class="pipeline-board__label">WORKFLOW MAP · 07 NODES</span>
+            <div class="pipeline-board__nodes">
+              <span>Brief</span><i>→</i><span>脚本</span><i>→</i><span>素材 / 生成</span><i>→</i><span>剪辑</span><i>→</i><span>质检</span><i>→</i><strong>人工复核</strong><i>→</i><span>交付</span>
+            </div>
+            <p>每一步都有输入、输出和检查项<br>异常回到对应节点，确认后再继续</p>
+            <a href="#process">展开完整制作流程 <span aria-hidden="true">↓</span></a>
+          </div>
         </div>
       </article>
 
@@ -307,10 +306,10 @@
           <summary>价格和周期怎么定？</summary>
           <p>按交付形态和素材情况定，线上不标固定价。单条成片通常按条计，流程搭建与 Skill 按范围计。周期取决于素材是否齐备、是否需要多次重生成——这些在确认方案时会写成明确的节点。</p>
         </details>
-        <!-- preview:start --><details>
-          <summary>作品区里那些门店，是你们的客户吗？</summary>
-          <p>我们不在页面上这样写。严师是我们的自有产品；其余样片来自推广材料，片中出现的人物、门店与品牌属于画面内容本身，我们没有可对外声明的合作授权，所以只按画面类型和内容描述陈列。需要核对某条素材的来源，可以在沟通时索取清单。样片展示的是制作能力，不代表你的产品照做就有同样结果。</p>
-        </details><!-- preview:end -->
+        <details>
+          <summary>作品画面里的品牌和门店，是合作客户吗？</summary>
+          <p>页面按画面类型和内容描述陈列，不据此声明合作关系、授权范围或投放成效。需要核对某条素材的来源，可以在沟通时索取清单。样片展示制作过程与形式，不代表其他项目会得到相同结果。</p>
+        </details>
         <details>
           <summary>提交表单之后会发生什么？</summary>
           <p>本站按日期和推广编号汇总到站次数。需求会进入我们的线索记录，由人工查看后通过你留下的微信、电话或邮箱联系你。表单只用于这次需求沟通，不会用于其他推送，也不会索要身份证、支付信息等无关资料。</p>
