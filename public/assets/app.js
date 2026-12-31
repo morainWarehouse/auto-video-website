@@ -1,586 +1,726 @@
-/* AI 视频工坊 — 前台交互 */
-(() => {
-  const $ = (sel, root = document) => root.querySelector(sel);
-  const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
-  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({
-    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
-  }[c]));
+/* AI 视频工坊 · SKILL STUDIO 2026-12-30 改版交互
+   数据来自 assets/works-data.js（原 /api/public/works 的 9 条样片，id / url / posterUrl 保留）
+   本地预览（localhost / 127.0.0.1 / file: / ?preview）下：表单与查询只做校验，不向线上发送任何请求 */
+(function () {
+  'use strict';
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var works = (window.STUDIO_WORKS && window.STUDIO_WORKS.items) || [];
+  var byId = {};
+  works.forEach(function (w) { byId[w.id] = w; });
+  var IS_LOCAL = location.protocol === 'file:' || ['localhost', '127.0.0.1', '::1', '[::1]'].indexOf(location.hostname) !== -1 || new URLSearchParams(location.search).has('preview');
 
-  /* ---------- 滚动叙事与整体渐显 ---------- */
-  const progressBar = $('[data-reading-progress]');
-  const storySections = $$('main > section:not(.hero)');
-  if (progressBar) {
-    document.documentElement.classList.add('has-scroll-reveal');
-    if (reduceMotion || !('IntersectionObserver' in window)) {
-      storySections.forEach((section) => section.classList.add('is-revealed'));
-    } else {
-      const observer = new IntersectionObserver((entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('is-revealed');
-            entry.target.classList.remove('is-past');
-          } else if (entry.boundingClientRect.top < 0) {
-            entry.target.classList.add('is-past');
-            entry.target.classList.remove('is-revealed');
-          } else {
-            entry.target.classList.remove('is-revealed');
-          }
-        });
-      }, { rootMargin: '-14% 0px -20% 0px', threshold: 0.01 });
-      storySections.forEach((section) => observer.observe(section));
-    }
-
-    let ticking = false;
-    const updateReadingProgress = () => {
-      const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
-      const amount = maxScroll > 0 ? Math.min(1, Math.max(0, window.scrollY / maxScroll)) : 0;
-      progressBar.style.transform = `scaleX(${amount})`;
-      ticking = false;
-    };
-    window.addEventListener('scroll', () => {
-      if (!ticking) { window.requestAnimationFrame(updateReadingProgress); ticking = true; }
-    }, { passive: true });
-    window.addEventListener('resize', updateReadingProgress, { passive: true });
-    updateReadingProgress();
+  var toastTimer = null;
+  function toast(msg) {
+    var t = $('#toast'); if (!t) return;
+    t.textContent = msg; t.classList.add('show');
+    clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.classList.remove('show'); }, 2600);
   }
-
-  /* ---------- 年份 ---------- */
-  const yearEl = $('[data-year]');
-  if (yearEl) yearEl.textContent = String(new Date().getFullYear());
-
-  /* ---------- 移动端菜单 ---------- */
-  const toggle = $('.menu-toggle');
-  const menu = $('#mobile-menu');
-  if (toggle && menu) {
-    const setMenu = (open) => {
-      menu.dataset.open = String(open);
-      toggle.setAttribute('aria-expanded', String(open));
-      toggle.setAttribute('aria-label', open ? '关闭菜单' : '打开菜单');
-    };
-    toggle.addEventListener('click', () => setMenu(menu.dataset.open !== 'true'));
-    $$('a', menu).forEach((a) => a.addEventListener('click', () => setMenu(false)));
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && menu.dataset.open === 'true') { setMenu(false); toggle.focus(); }
-    });
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function durToSec(str) {
+    var p = String(str || '0:00').split(':').map(Number);
+    return p.length === 3 ? p[0] * 3600 + p[1] * 60 + p[2] : p[0] * 60 + (p[1] || 0);
   }
-
-  /* ---------- Hero 预览视频 ---------- */
-  const heroVideo = $('#hero-video');
-  const heroToggle = $('[data-hero-toggle]');
-  const heroToggleLabel = $('[data-hero-toggle-label]');
-
-  const syncHeroButton = () => {
-    if (!heroVideo || !heroToggle) return;
-    const paused = heroVideo.paused;
-    heroToggle.setAttribute('aria-pressed', String(!paused));
-    if (heroToggleLabel) heroToggleLabel.textContent = paused ? '播放预览' : '暂停预览';
-    heroToggle.querySelector('svg').innerHTML = paused
-      ? '<path d="M4 2l10 6-10 6z" fill="currentColor"/>'
-      : '<rect x="2" y="1" width="3" height="10" fill="currentColor"/><rect x="7" y="1" width="3" height="10" fill="currentColor"/>';
-  };
-
-  if (heroVideo) {
-    if (reduceMotion) {
-      heroVideo.autoplay = false;
-      heroVideo.pause();
-    }
-    heroVideo.addEventListener('play', syncHeroButton);
-    heroVideo.addEventListener('pause', syncHeroButton);
-    syncHeroButton();
+  function fmtSec(s) {
+    if (!isFinite(s) || s < 0) s = 0;
+    var m = Math.floor(s / 60), sec = Math.floor(s % 60);
+    return pad2(m) + ':' + pad2(sec);
   }
-  if (heroToggle && heroVideo) {
-    heroToggle.addEventListener('click', () => {
-      if (heroVideo.paused) heroVideo.play().catch(() => {});
-      else heroVideo.pause();
-    });
-  }
-
-  /* ============================================================
-     作品数据：每条的标题与说明都来自成片画面本身
-     —— 不写客户名、不写效果数据；AI 生成的在片内已标注
-     ============================================================ */
-  const WORKS = [
-    /* preview:start */
-    {
-      id: 'weiling-building',
-      cat: 'drama',
-      catLabel: '情景短剧 · 本地生活',
-      flag: '情景演绎',
-      badge: '56s',
-      title: '威陵大厦 · 你在哪？',
-      short: '把进楼路线拍成一场碰面小误会，跟着人物找入口。',
-      desc: '以「碰面找不到人」为线索的楼宇指路短剧，按真实动线走完一遍：江南大道 380 号门牌 → 石柱上的「威陵」→ 进门米色墙上的「威陵大厦」→ 物业服务台与楼层指引牌 → 电梯口，结尾给一句可以直接照抄的碰面话术。',
-      note: '片中为楼宇实景与情景演绎；画面没有标注客户、投放或成效数据，本页也不对合作关系作声明。',
-      specs: [
-        ['时长', '56 秒'], ['画幅', '9:16 竖屏'], ['分辨率', '720 × 1280'],
-        ['帧率', '24 fps'], ['字幕', '中文对白字幕'], ['内容', '楼宇实景 + 情景演绎'],
-      ],
-      src: 'assets/works/weiling-building.mp4',
-      poster: 'assets/works/poster-weiling.jpg',
-      ctaType: '成品视频',
-      ctaLabel: '做一条同类型的',
-    },
-    {
-      id: 'shizu-sweetpotato',
-      cat: 'ai',
-      catLabel: 'AI 剧情短片 · 便利店',
-      flag: 'AI 剧情 · 非实拍',
-      badge: '60s',
-      title: '烤红薯的两种吃法',
-      short: '原味还是配酸奶？用一场争论带出两种吃法。',
-      desc: '围绕便利店冬季单品拍的 60 秒剧情短片：挑红薯、看流蜜、掰开拉丝，一半原味一半配酸奶，两个角色从抬杠到抢着吃，结尾反问观众选哪一半。',
-      note: 'AI 生成画面 + 后期剪辑与字幕。片头右上角已标注「AI 剧情演绎 · 非实拍」，本页沿用该声明；画面中的门店与品牌属于内容对象，未在此声明合作或授权关系。',
-      specs: [
-        ['时长', '60 秒'], ['画幅', '9:16 竖屏'], ['分辨率', '720 × 1280'],
-        ['帧率', '24 fps'], ['字幕', '中英双语'], ['声明', 'AI 剧情演绎 · 非实拍'],
-      ],
-      src: 'assets/works/shizu-sweetpotato.mp4',
-      poster: 'assets/works/poster-shizu.jpg',
-      ctaType: '成品视频',
-      ctaLabel: '做一条同类型的',
-    },
-    {
-      id: 'lushuifang-luwei',
-      cat: 'ai',
-      catLabel: 'AI 剧情短片 · 餐饮门店',
-      flag: 'AI 情景 · 非实拍',
-      badge: '64s',
-      title: '川渝卤味 · 一盘两种脆',
-      short: '从门店招牌切到红油特写，让观众记住招牌菜。',
-      desc: '餐饮门店的产品短片：先给招牌和柜台全景，再逐样点名卤味——猪耳朵切条、藕片现拌、海带豆皮配齐，红油与芝麻给特写，收在门店位置，方便照着找过去。',
-      note: 'AI 生成画面 + 后期剪辑、配音与双语字幕。片头已标注「AI 情景演绎 · 非实拍」；画面中的摊位与品牌属于内容对象，未在此声明合作或授权关系。',
-      specs: [
-        ['时长', '64 秒'], ['画幅', '9:16 竖屏'], ['分辨率', '1080 × 1920'],
-        ['帧率', '24 fps'], ['字幕', '中英双语'], ['声明', 'AI 情景演绎 · 非实拍'],
-      ],
-      src: 'assets/works/lushuifang-luwei.mp4',
-      poster: 'assets/works/poster-lushuifang.jpg',
-      ctaType: '成品视频',
-      ctaLabel: '做一条同类型的',
-    },
-    {
-      id: 'speakgo-walkthrough',
-      cat: 'process',
-      catLabel: '流程实录 · 屏幕录制',
-      flag: '',
-      badge: '6:50',
-      contain: true,
-      title: '从一句话需求到 B 站排期',
-      short: '一条参考链接、一张照片，跟着 20 个节点看完脚本、生成、剪辑、字幕和发布排期。',
-      desc: '20 个节点的完整实录：技能先检查本机工具、打开豆包，把一分钟拆成四段十五秒来控制成本；额度不足时确认这次没有生成、切备用账号只续做最后十五秒；再按动作和对白找三个接缝、调音量配乐、把中英文字幕对到同一条时间线；最后在抖音存草稿，在 B 站填标题与五个标签、勾选 AI 内容声明、按时区排期。',
-      note: '屏幕实录包含等待、重新放入附件、额度不足换号等未剪辑片段；片中时长与数字取自录制画面，没有做美化剪辑。',
-      specs: [
-        ['时长', '6 分 50 秒'], ['画幅', '4:3 横屏（屏幕录制）'], ['分辨率', '960 × 720'],
-        ['帧率', '23 fps'], ['结构', '20 个节点'],
-        ['内容', '需求 → 生成 → 剪辑 → 投稿排期'],
-      ],
-      src: 'assets/works/speakgo-walkthrough.mp4',
-      poster: 'assets/works/poster-speakgo.jpg',
-      ctaType: '流程搭建',
-      ctaLabel: '咨询这套流程',
-    },
-    /* preview:end */
-  ];
-
-  const workById = new Map(WORKS.map((w) => [w.id, w]));
-
-  /* ---------- 作品卡片 ---------- */
-  const grid = $('[data-works-grid]');
-  const playIcon = '<span class="work-card__play"><span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2l10 6-10 6z"/></svg></span></span>';
-
-  const cardHtml = (w) => {
-    return `<article class="work-card${w.contain ? ' work-card--wide' : ''}" data-cat="${esc(w.cat)}">
-        <button class="work-card__media" type="button" data-work="${esc(w.id)}"
-                aria-haspopup="dialog" aria-label="播放：${esc(w.title)}">
-          ${w.poster ? `<img src="${esc(w.poster)}" alt="" loading="lazy">` : ''}
-          ${playIcon}
-          <span class="work-card__badge">${esc(w.badge)}</span>
-        </button>
-        <div class="work-card__body">
-          <span class="work-card__kicker">${esc(w.catLabel)}</span>
-          <h3>${esc(w.title)}</h3>
-          <p>${esc(w.short)}</p>
-          <a class="work-card__link" href="#contact" data-cta data-type="${esc(w.ctaType)}"
-             data-workid="${esc(w.id)}" data-source="card-${esc(w.id)}">${w.ctaType === '流程搭建' ? '咨询流程搭建' : '咨询同款制作'} <span aria-hidden="true">↗</span></a>
-        </div>
-      </article>`;
-  };
-
-  if (grid) {
-    grid.innerHTML = WORKS.map(cardHtml).join('');
-  }
-
-  let worksRequest = 0;
-  let remoteItems = [];
-  const renderRemoteWorks = async () => {
-    if (!grid) return;
-    try {
-      const request = ++worksRequest;
-      const response = await fetch('/api/public/works', { cache: 'no-store' });
-      if (!response.ok) return;
-      const data = await response.json();
-      if (request !== worksRequest || !Array.isArray(data.items)) return;
-      const publicItems = data.items.filter((item) => item.id !== 'yanshi-promo-01' && !/严师|yanshi/i.test(`${item.title || ''} ${item.category || ''} ${item.description || ''}`));
-      if (JSON.stringify(remoteItems) === JSON.stringify(publicItems)) return;
-      for (const { id } of remoteItems) {
-        workById.delete(id);
-        grid.querySelector(`[data-work="${CSS.escape(id)}"]`)?.closest('.work-card')?.remove();
-        if (dialog?.open && dCta?.dataset.workid === id && !publicItems.some(item => item.id === id)) {
-          closeDialog();
-          dialogVideo?.removeAttribute('src');
-          dialogVideo?.load();
-        }
-      }
-      remoteItems = publicItems;
-      // 公开接口只返回已发布作品，不包含后台的 published 字段。
-      const categories = new Map([['情景短剧', 'drama'], ['流程实录', 'process'], ['产品宣传', 'product']]);
-      remoteItems.slice().reverse().forEach((item) => {
-        const cat = categories.get(item.category) || 'ai';
-        const work = {
-          id: item.id, cat, contain: cat === 'process', catLabel: item.category || 'AI 视频案例', flag: '作品案例', badge: item.duration || '案例',
-          title: item.title, short: item.description || 'AI 视频制作案例。', desc: item.description || 'AI 视频制作案例。', note: '',
-          specs: [['分类', item.category || 'AI 视频案例'], ...(item.duration ? [['时长', item.duration]] : [])],
-          src: item.url, poster: item.posterUrl || '', ctaType: cat === 'process' ? '流程搭建' : '成品视频',
-          ctaLabel: cat === 'process' ? '咨询这套流程' : '咨询同类型视频制作',
-        };
-        workById.set(work.id, work);
-        const existing = grid.querySelector(`[data-work="${CSS.escape(work.id)}"]`);
-        if (existing) existing.closest('.work-card').remove();
-        grid.insertAdjacentHTML('afterbegin', cardHtml(work));
-      });
-      const filter = grid.dataset.filter;
-      applyFilter([...workById.values()].some(w => w.cat === filter) ? filter : 'all');
-    } catch { /* 七牛或 API 暂不可用时，展示随站点发布的精选案例 */ }
-  };
-
-  /* ---------- 分类筛选 ---------- */
-  const chips = $$('.works__filter .chip');
-  const applyFilter = (cat) => {
-    if (!grid) return;
-    grid.dataset.filter = cat;
-    $$('.work-card', grid).forEach((card) => {
-      card.hidden = cat !== 'all' && card.dataset.cat !== cat;
-    });
-    chips.forEach((chip) => {
-      const filter = chip.dataset.filter;
-      const count = filter === 'all' ? workById.size : [...workById.values()].filter((w) => w.cat === filter).length;
-      $('b', chip).textContent = count;
-      chip.hidden = count === 0;
-      chip.setAttribute('aria-pressed', String(filter === cat));
-    });
-  };
-  chips.forEach((chip) => {
-    chip.addEventListener('click', () => applyFilter(chip.dataset.filter || 'all'));
-  });
-
-  applyFilter('all');
-  renderRemoteWorks();
-  document.addEventListener('visibilitychange', () => {
-    if (!document.hidden) renderRemoteWorks();
-  });
-  window.setInterval(() => {
-    if (!document.hidden && remoteItems.length) renderRemoteWorks();
-  }, 30000);
-  window.addEventListener('pageshow', event => {
-    if (event.persisted) renderRemoteWorks();
-  });
-
-  /* ---------- 作品弹层 ---------- */
-  const dialog = $('#work-dialog');
-  const dialogVideo = $('#dialog-video');
-  dialogVideo.addEventListener('error', () => { $('[data-video-error]').hidden = false; });
-  const dTitle = $('[data-d-title]');
-  const dDesc = $('[data-d-desc]');
-  const dNote = $('[data-d-note]');
-  const dTags = $('[data-d-tags]');
-  const dSpecs = $('[data-d-specs]');
-  const dCta = $('#dialog-cta');
-  let lastTrigger = null;
-
-  const fillDialog = (w) => {
-    if (!w) return;
-    if (dialogVideo) {
-      $('[data-video-error]').hidden = true;
-      if (w.poster) dialogVideo.poster = w.poster;
-      else dialogVideo.removeAttribute('poster');
-      if (dialogVideo.error || dialogVideo.getAttribute('src') !== w.src) {
-        dialogVideo.setAttribute('src', w.src);
-        dialogVideo.load();
-      } else {
-        dialogVideo.currentTime = 0;
-      }
-    }
-    if (dTitle) dTitle.textContent = w.title;
-    if (dDesc) dDesc.textContent = w.desc;
-    if (dNote) {
-      dNote.textContent = w.note;
-      dNote.hidden = !w.note;
-    }
-    if (dTags) {
-      const tags = [w.catLabel, w.flag].filter(Boolean);
-      dTags.innerHTML = tags.map((t, i) => `<span class="tag${i === 0 ? ' tag--live' : ''}">${esc(t)}</span>`).join('');
-    }
-    if (dSpecs) {
-      dSpecs.innerHTML = w.specs.map(([k, v]) => `<li><span>${esc(k)}</span><span>${esc(v)}</span></li>`).join('');
-    }
-    if (dCta) {
-      dCta.textContent = w.ctaLabel;
-      dCta.dataset.type = w.ctaType;
-      dCta.dataset.workid = w.id;
-      dCta.dataset.worktitle = w.title;
-      dCta.dataset.source = `work-${w.id}`;
-    }
-    if (dialog) dialog.setAttribute('aria-label', w.title);
-  };
-
-  const openDialog = (id, trigger) => {
-    const w = workById.get(id);
-    if (!w || !dialog) return;
-    lastTrigger = trigger || null;
-    if (heroVideo) heroVideo.pause();
-    fillDialog(w);
-    dialog.scrollTop = 0;
-    if (dialog.showModal) dialog.showModal();
-    else dialog.setAttribute('open', '');
-    if (dialogVideo) {
-      dialogVideo.currentTime = 0;
-      dialogVideo.play().catch(() => {});
-    }
-  };
-
-  const closeDialog = () => {
-    if (!dialog) return;
-    if (dialogVideo) dialogVideo.pause();
-    if (dialog.close) dialog.close();
-    else dialog.removeAttribute('open');
-    if (lastTrigger) lastTrigger.focus({ preventScroll: true });
-  };
-
-  document.addEventListener('click', (e) => {
-    const trigger = e.target.closest('[data-work]');
-    if (trigger) {
-      e.preventDefault();
-      openDialog(trigger.dataset.work, trigger);
-    }
-  });
-  $$('[data-dialog-close]').forEach((b) => b.addEventListener('click', closeDialog));
-  if (dialog) {
-    dialog.addEventListener('click', (e) => { if (e.target === dialog) closeDialog(); });
-    // close 事件可能在下一条作品已打开后才触发。
-    dialog.addEventListener('close', () => { if (!dialog.open) dialogVideo.pause(); });
-  }
-
-  /* ---------- UTM 采集 ---------- */
-  const UTM_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content'];
-  const params = new URLSearchParams(location.search);
-  let utm = {};
-  try {
-    const stored = sessionStorage.getItem('avs_utm');
-    if (stored) utm = JSON.parse(stored) || {};
-  } catch { utm = {}; }
-  // 新推广链接整体替换上一次来源，避免混合两次活动。
-  if (UTM_KEYS.some(k => params.has(k))) utm = {};
-  UTM_KEYS.forEach((k) => { if (params.get(k)) utm[k] = params.get(k); });
-  try { sessionStorage.setItem('avs_utm', JSON.stringify(utm)); } catch { /* 隐私模式忽略 */ }
-  // 同一标签页、同一来源连续打开首页只计一次。统计失败不影响表单。
-  const trackVisit = async () => {
-    const key = JSON.stringify(['utm_source', 'utm_medium', 'utm_campaign', 'utm_content'].map(k => utm[k] || ''));
-    const now = Date.now();
-    try {
-      const last = JSON.parse(sessionStorage.getItem('avs_visit'));
-      sessionStorage.setItem('avs_visit', JSON.stringify({ key, time: now }));
-      if (last?.key === key && now - last.time < 1800000) return;
-    } catch { /* 禁用存储时按页面加载计 */ }
-    try {
-      const response = await fetch('/api/visits', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ utm }), keepalive: true,
-      });
-      if (!response.ok) throw Error();
-    } catch {
-      try {
-        if (JSON.parse(sessionStorage.getItem('avs_visit'))?.time === now) sessionStorage.removeItem('avs_visit');
-      } catch { /* 不可用 */ }
-    }
-  };
-  trackVisit();
-
-
-  /* ---------- CTA 上下文预填 ---------- */
-  const form = $('#lead-form');
-  const contextBar = $('[data-context]');
-  const contextText = $('[data-context-text]');
-  const hidden = {
-    productType: $('[data-h-product]'),
-    skill: $('[data-h-skill]'),
-    workId: $('[data-h-work]'),
-    source: $('[data-h-source]'),
-  };
-  const TYPE_CN = {
-    '流程搭建': '自动化流程',
-    '单项 Skill': '单项 Skill',
-    '成品视频': '成品视频',
-    '团队定制': '按需定制',
-  };
-
-  const setContext = ({ type, skill, workId, workTitle, source }) => {
-    if (!form) return;
-    if (hidden.productType) hidden.productType.value = type || '待确认';
-    if (hidden.skill) hidden.skill.value = skill || '';
-    if (hidden.workId) hidden.workId.value = workId || '';
-    if (hidden.source) hidden.source.value = source || 'contact-form';
-
-    const bits = [];
-    if (type) bits.push(TYPE_CN[type] || type);
-    if (skill) bits.push(skill);
-    if (workId) {
-      const title = workTitle || workById.get(workId)?.title;
-      bits.push(title ? `作品《${title}》` : `作品 ${workId}`);
-    }
-    if (!skill && !workId && !type) bits.push('自由咨询');
-
-    if (contextBar && contextText) {
-      const on = Boolean(type || skill || workId);
-      contextBar.dataset.on = String(on);
-      contextText.textContent = bits.join(' · ');
-    }
-  };
-
-  document.addEventListener('click', (e) => {
-    const el = e.target.closest('[data-cta]');
+  function workTitle(w) { return (w.shortTitle || w.title) + (w.sub ? ' ' + w.sub : ''); }
+  function workType(w) { return w.kind === 'flow' ? '自动化流程' : '成品视频'; }
+  function scrollToEl(el) {
     if (!el) return;
-    if (result) {
-      result.dataset.state = '';
-      result.textContent = '';
-    }
-    const src = el.dataset.source || 'cta';
-    const section = el.closest('section')?.id || (el.closest('dialog') ? 'work-dialog' : 'page');
-    setContext({
-      type: el.dataset.type,
-      skill: el.dataset.skill,
-      workId: el.dataset.workid,
-      workTitle: el.dataset.worktitle,
-      source: `${section}/${src}`,
+    var y = el.getBoundingClientRect().top + window.pageYOffset - 70;
+    window.scrollTo({ top: y, behavior: 'smooth' });
+  }
+  function lockScroll(on) { document.documentElement.style.overflow = on ? 'hidden' : ''; }
+
+  /* ---------------- 顶栏 / 菜单 / 滚动进度 / 导航高亮 ---------------- */
+  var menu = $('#mobileMenu');
+  if (menu) {
+    $('#menuToggle').addEventListener('click', function () { menu.showModal(); lockScroll(true); });
+    $$('[data-menu-close]', menu).forEach(function (a) {
+      a.addEventListener('click', function (e) {
+        var href = a.getAttribute('href') || '';
+        if (href.charAt(0) === '#') e.preventDefault();
+        menu.close(); lockScroll(false);
+        if (href.charAt(0) === '#') setTimeout(function () { scrollToEl($(href)); }, 30);
+      });
     });
-    // 弹层里的 CTA：先关弹层，让锚点正常滚到表单
-    if (el.closest('dialog')) {
-      if (dialogVideo) dialogVideo.pause();
-      if (dialog?.close) dialog.close();
-      else dialog?.removeAttribute('open');
-    }
-    window.setTimeout(() => {
-      const first = $('#f-name');
-      if (first && window.matchMedia('(min-width: 761px)').matches) first.focus({ preventScroll: true });
-    }, 620);
+    menu.addEventListener('close', function () { lockScroll(false); });
+  }
+  var readBar = $('#readBar');
+  var navLinks = $$('.nav a[data-nav]');
+  var sections = navLinks.map(function (a) { return document.getElementById(a.dataset.nav); }).filter(Boolean);
+  function onScroll() {
+    var doc = document.documentElement;
+    var max = Math.max(1, doc.scrollHeight - window.innerHeight);
+    if (readBar) readBar.style.width = Math.min(100, Math.max(0, (window.pageYOffset / max) * 100)) + '%';
+    var pos = window.pageYOffset + 110, active = '';
+    sections.forEach(function (s) { if (s.offsetTop <= pos) active = s.id; });
+    navLinks.forEach(function (a) { if (a.dataset.nav === active) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  /* ---------------- 样片筛选 GR05–GR08 ---------------- */
+  var caseGroup = $('#caseGroup'), reelGroup = $('#reelGroup'), worksSummary = $('#worksSummary');
+  $$('[data-filter]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var f = btn.dataset.filter;
+      $$('[data-filter]').forEach(function (b) { b.setAttribute('aria-pressed', String(b === btn)); });
+      caseGroup.hidden = false;
+      reelGroup.hidden = f === 'cases';
+      worksSummary.textContent = f === 'cases'
+        ? '正在查看用户案例 3 条；另有 6 条其他样片，合计 9 条。'
+        : '本段 6 条，另有 3 条用户案例，合计 9 条。';
+    });
   });
 
-  const clearBtn = $('[data-context-clear]');
-  if (clearBtn) {
-    clearBtn.addEventListener('click', () => {
-      setContext({});
-      if (contextBar) contextBar.dataset.on = 'false';
-      if (hidden.source) hidden.source.value = 'contact-form';
-    });
+  /* ---------------- 播放器 G09–G14 ---------------- */
+  var player = $('#playerDialog'), video = $('#playerVideo'), stage = $('#playerStage');
+  var pPoster = $('#playerPoster'), pPosterImg = $('#playerPosterImg'), pMissing = $('#playerMissing');
+  var pLoading = $('#playerLoading'), pFailed = $('#playerFailed'), pFailedDesc = $('#playerFailedDesc');
+  var pStart = $('#playerStart'), pRetry = $('#playerRetry'), pMissingPlay = $('#playerMissingPlay');
+  var pIndex = $('#playerIndex'), pTimeLabel = $('#playerTimeLabel');
+  var currentWork = null, loadTimer = null, loadStart = 0, playbackStarted = false;
+
+  function resetPlayerUI() {
+    clearTimeout(loadTimer);
+    if (pPosterImg) pPosterImg.hidden = false;
+    if (pPoster) pPoster.style.display = '';
+    if (pMissing) pMissing.classList.remove('show');
+    if (pLoading) pLoading.classList.remove('show');
+    if (pFailed) pFailed.classList.remove('show');
+    video.pause();
+    video.removeAttribute('src');
+    try { video.load(); } catch (e) {}
+    video.preload = 'none';
+    playbackStarted = false;
   }
+  function fillPlayer(w) {
+    currentWork = w;
+    pIndex.textContent = pad2(w.order || 1) + ' / ' + pad2(works.length);
+    pTimeLabel.textContent = '00:00 / ' + w.duration;
+    $('#playerTitle').textContent = workTitle(w);
+    $('#playerPosterTitle').textContent = workTitle(w);
+    var kicker = w.interactive ? '用户案例 / 展览导赏 / 上海美术馆' : (w.group === 'case' ? '用户案例 / ' + w.category : w.category + (w.kind === 'flow' ? ' / 仅供流程演示' : ''));
+    $('#playerKicker').textContent = kicker;
+    $('#playerDesc').textContent = w.description;
+    $('#playerPosterImg').alt = w.posterAlt || workTitle(w);
+    $('#playerDocent').hidden = !w.interactive;
+    $('#playerAsk').textContent = w.kind === 'flow' ? '咨询流程搭建' : '咨询同款制作';
+    pFailedDesc.textContent = '请检查网络后再试，或先咨询同款制作。';
+    if (w.poster) {
+      pPosterImg.src = w.poster;
+    } else {
+      pPosterImg.hidden = true; pMissing.classList.add('show');
+    }
+  }
+  pPosterImg.addEventListener('error', function () {
+    if (!currentWork) return;
+    pPosterImg.hidden = true;
+    pMissing.classList.add('show');
+  });
+  function showFailed(msg) {
+    clearTimeout(loadTimer);
+    pLoading.classList.remove('show');
+    pFailed.classList.add('show');
+    if (msg) pFailedDesc.textContent = msg;
+  }
+  function startPlayback() {
+    if (!currentWork) return;
+    clearTimeout(loadTimer);
+    pFailed.classList.remove('show');
+    pLoading.classList.add('show');
+    pPoster.style.display = 'none';
+    pMissing.classList.remove('show');
+    playbackStarted = false;
+    loadStart = Date.now();
+    var url = currentWork.url + (currentWork.url.indexOf('?') === -1 ? '?' : '&') + 'play=' + Date.now();
+    try { video.pause(); } catch (e) {}
+    video.preload = 'auto';
+    video.src = url;
+    try { video.load(); } catch (e) {}
+    var pr = video.play();
+    if (pr && pr.catch) pr.catch(function () { /* error event 或超时统一处理 */ });
+    loadTimer = setTimeout(function () {
+      if (!playbackStarted && currentWork) showFailed('加载超时，请检查网络后重新加载。');
+    }, 15000);
+  }
+  video.addEventListener('loadedmetadata', function () {
+    if (currentWork && isFinite(video.duration) && video.duration > 0) {
+      pTimeLabel.textContent = fmtSec(video.currentTime) + ' / ' + fmtSec(Math.round(video.duration));
+    }
+  });
+  video.addEventListener('playing', function () {
+    playbackStarted = true; clearTimeout(loadTimer);
+    pLoading.classList.remove('show'); pFailed.classList.remove('show');
+  });
+  video.addEventListener('canplay', function () {
+    if (playbackStarted || video.readyState >= 2) pLoading.classList.remove('show');
+  });
+  video.addEventListener('timeupdate', function () {
+    if (!currentWork) return;
+    var total = isFinite(video.duration) && video.duration > 0 ? fmtSec(Math.round(video.duration)) : currentWork.duration;
+    pTimeLabel.textContent = fmtSec(video.currentTime) + ' / ' + total;
+  });
+  video.addEventListener('error', function () {
+    if (!currentWork || !video.getAttribute('src')) return;
+    showFailed();
+  });
+  video.addEventListener('stalled', function () {
+    if (currentWork && !playbackStarted) loadStart = loadStart; // 交由超时兜底
+  });
 
-  /* ---------- 表单校验与提交 ---------- */
-  const result = $('[data-result]');
-  const submitBtn = $('[data-submit]');
+  function openPlayer(id) {
+    var w = byId[id]; if (!w) return;
+    resetPlayerUI();
+    fillPlayer(w);
+    if (!player.open) player.showModal();
+    lockScroll(true);
+    // 焦点落在播放按钮，键盘可直接回车播放
+    setTimeout(function () { try { pStart.focus({ preventScroll: true }); } catch (e) {} }, 30);
+  }
+  player.addEventListener('close', function () {
+    resetPlayerUI(); currentWork = null; lockScroll(false);
+  });
+  player.addEventListener('cancel', function (e) { e.preventDefault(); player.close(); });
+  pStart.addEventListener('click', startPlayback);
+  pMissingPlay.addEventListener('click', startPlayback);
+  pRetry.addEventListener('click', startPlayback);
+  $('#playerBack').addEventListener('click', function () {
+    player.close();
+    setTimeout(function () { scrollToEl($('#works')); }, 30);
+  });
+  $('#playerAsk').addEventListener('click', function () {
+    var w = currentWork; if (!w) return;
+    player.close();
+    setTimeout(function () { inquireWork(w.id, workType(w)); }, 30);
+  });
+  $('#playerFailAsk').addEventListener('click', function () {
+    var w = currentWork; if (!w) return;
+    player.close();
+    setTimeout(function () { inquireWork(w.id, workType(w)); }, 30);
+  });
+  $('#playerDocent').addEventListener('click', function () {
+    var w = currentWork;
+    player.close();
+    if (w && w.interactive) setTimeout(openDocent, 30);
+  });
+  $('#playerPickSkill').addEventListener('click', function () {
+    var w = currentWork;
+    player.close();
+    setTimeout(function () {
+      if (w) { lastReference = { work: w, type: workType(w) }; setChecks([]); }
+      scrollToEl($('#skills'));
+      toast('选一个环节，可保留这条参考片号。');
+    }, 30);
+  });
 
-  const fieldWrap = (name) => form?.querySelector(`[data-field="${name}"]`);
-  const markInvalid = (name, invalid) => {
-    const wrap = fieldWrap(name);
-    if (wrap) {
-      wrap.dataset.invalid = String(invalid);
-      form.elements[name].setAttribute('aria-invalid', String(invalid));
+  $$('[data-play-work]').forEach(function (el) {
+    el.addEventListener('click', function (e) {
+      e.preventDefault();
+      openPlayer(el.dataset.playWork);
+    });
+  });
+
+  /* ---------------- 互动看展 G15/G16 ---------------- */
+  var docent = $('#docentDialog');
+  var SPOTS = {
+    1: { name: '衣箱', text: '胡桃木色的旧衣箱托住整件装置，箱扣和提手还保留着旅行的痕迹。它把“远行”的记忆压在地面上，也给上方的机械鸟一个起点。' },
+    2: { name: '细线', text: '从机械核心向两侧垂落的细线，在展厅灯光下时隐时现。它们把双翼牵在一起，也让静止的装置看起来像正被轻轻提起。' },
+    3: { name: '双翼', text: '两侧铜色翼片像鸟张开翅膀，一高一低，仿佛正要离开衣箱。影片用运镜把这份“将飞未飞”的瞬间补成一段情景演绎。' }
+  };
+  function setSpot(n) {
+    n = String(n);
+    if (!SPOTS[n]) return;
+    $$('[data-spot]', docent).forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.spot === n)); });
+    $('#docentCopy').innerHTML = '<h3>' + n + ' · ' + SPOTS[n].name + '</h3><p>' + SPOTS[n].text + '</p>';
+  }
+  function resetDocent() {
+    setSpot(1);
+    var photo = $('#exhibitPhoto'); photo.classList.remove('zoom');
+    var slow = $('#docentSlow'); slow.setAttribute('aria-pressed', 'false');
+    $('#quizAns').textContent = '';
+    $$('[data-quiz]', docent).forEach(function (b) { b.classList.remove('on'); });
+    stopSpeech();
+  }
+  function openDocent() {
+    resetDocent();
+    if (!docent.open) docent.showModal();
+    lockScroll(true);
+  }
+  $$('[data-open-docent]').forEach(function (el) { el.addEventListener('click', openDocent); });
+  $$('[data-spot]', docent).forEach(function (b) { b.addEventListener('click', function () { setSpot(b.dataset.spot); }); });
+  docent.addEventListener('close', function () { stopSpeech(); lockScroll(false); var _ph = $('#exhibitPhoto'); if (_ph) _ph.classList.remove('zoom'); var _sl = $('#docentSlow'); if (_sl) _sl.setAttribute('aria-pressed', 'false'); });
+  docent.addEventListener('cancel', function (e) { e.preventDefault(); docent.close(); });
+  $('#docentSlow').addEventListener('click', function () {
+    var on = !$('#exhibitPhoto').classList.contains('zoom');
+    $('#exhibitPhoto').classList.toggle('zoom', on);
+    this.setAttribute('aria-pressed', String(on));
+  });
+  var readBtn = $('#docentRead'), speaking = false;
+  function stopSpeech() {
+    speaking = false;
+    if ('speechSynthesis' in window) { try { window.speechSynthesis.cancel(); } catch (e) {} }
+    if (readBtn) { readBtn.textContent = '听完整讲解'; readBtn.setAttribute('aria-pressed', 'false'); }
+  }
+  readBtn.addEventListener('click', function () {
+    if (speaking) { stopSpeech(); return; }
+    if (!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') {
+      toast('当前浏览器不支持朗读，请直接阅读文字讲解。');
+      return;
+    }
+    try { window.speechSynthesis.cancel(); } catch (e) {}
+    var text = '旧衣箱上的机械鸟。' + [1, 2, 3].map(function (n) { return SPOTS[n].name + '。' + SPOTS[n].text; }).join('');
+    var u = new SpeechSynthesisUtterance(text);
+    u.lang = 'zh-CN'; u.rate = 0.95; u.pitch = 1.02;
+    u.onend = function () { stopSpeech(); };
+    u.onerror = function () { stopSpeech(); };
+    speaking = true;
+    readBtn.textContent = '停止讲解'; readBtn.setAttribute('aria-pressed', 'true');
+    window.speechSynthesis.speak(u);
+    toast('开始朗读讲解（内容为看展示意文案）。');
+  });
+  $$('[data-quiz]', docent).forEach(function (b) {
+    b.addEventListener('click', function () {
+      $$('[data-quiz]', docent).forEach(function (x) { x.classList.toggle('on', x === b); });
+      $('#quizAns').textContent = b.dataset.quiz === 'left'
+        ? '答对了：原照中左侧翼尖更低，右侧翼尖更高。'
+        : '再看一眼：原照中左侧翼尖更低，右边更高。';
+    });
+  });
+
+  /* ---------------- 技能库 G19–G24 / G35–G36 ---------------- */
+  var SKILLS = {
+    '拆片分析': {
+      lead: '把一条片拆开看，记下镜头和声音为什么有效。',
+      provide: '一段成片或片段、目标平台与想解决的问题。',
+      deliver: '镜头与声音笔记：按时码标注景别、节奏、人声与环境声。',
+      extra: '适合先理解样片结构，再决定要不要做同款。'
+    },
+    '剧情编剧': {
+      lead: '把想法写成能拍的分场剧本与对白。',
+      provide: '故事梗概、人物关系或真实事件的事实清单。',
+      deliver: '分场剧本与对白，标注每场目标与情绪转折。',
+      extra: '可结合下方分镜示意，了解文字如何落到画面。'
+    },
+    '导演分镜与制作': {
+      lead: '把剧本拆成一个个可执行的镜头。',
+      provide: '剧本或需求说明、可用场景与素材。',
+      deliver: '镜头表与拍摄提示，必要时附分镜示意。',
+      extra: '分镜示意不附片；实际拍摄条件需人工确认。'
+    },
+    '后期剪辑与审片': {
+      lead: '只修一处剪点，或完成剪辑、混音和字幕。',
+      provide: '素材或现有成片、目标规格。修剪点时附时间线和想听清的那句原话。',
+      deliver: '按需交成片或审片记录，写明问题时码和未验项。',
+      extra: '声画同版验收后，再做发布预检。',
+      cut: true
+    },
+    '发布与运营': {
+      lead: '发布前逐项预检，留下可核对回执。',
+      provide: '成片、目标平台与账号情况。',
+      deliver: '投稿预检与回执：检查标题、封面、规格与发布前缺口。',
+      extra: '换号、定时、付费生成和发布需另行授权；请勿提供密码或验证码。'
+    },
+    '电脑与浏览器操作': {
+      lead: '把重复的电脑与浏览器步骤核对清楚并留痕。',
+      provide: '要核对的目标步骤、现有工程文件与工具。',
+      deliver: '核对与操作记录，写明做了什么、结果与未验项。',
+      extra: '仅做约定范围内的操作；不代填密码或验证码。'
     }
   };
+  var selected = [];
+  var reference = null, lastReference = null;
+  var skillBoxes = $$('#skillList [data-skill]');
+  function checkedSkills() { return skillBoxes.filter(function (b) { return b.checked; }).map(function (b) { return b.dataset.skill; }); }
+  function setChecks(names) {
+    skillBoxes.forEach(function (b) { b.checked = names.indexOf(b.dataset.skill) !== -1; });
+    selected = checkedSkills();
+  }
+  function numCN(n) { return n === 2 ? '两' : String(n); }
 
-  const validate = () => {
-    const get = (n) => (form.elements[n]?.value || '').trim();
-    const errors = [];
-    const name = get('name');
-    const contact = get('contact');
-    const need = get('need');
+  function renderSkills(notice) {
+    var n = selected.length;
+    var status = '已选 0 项 · 不附片号';
+    var hint = '可先勾选一个环节。单项可保留参考片号；多选或整套不附片。';
+    if (n === 1) {
+      status = reference ? '已选 1 项 · 保留参考片' : '已选 1 项';
+      hint = '一次代办交本次成果，技能定制另交说明和样例。';
+    } else if (n >= 2 && n < 6) {
+      status = '已选 ' + n + ' 项 · 不附片号';
+      hint = '已选' + numCN(n) + '项，按流程咨询，不附参考片号。需要带片时，请改选一个环节。' + (notice === 'dropped' ? '原参考片已放下。' : '') + '将一起确认交付物和' + (n === 2 ? '两个环节' : n + ' 个环节') + '的衔接方式。';
+    } else if (n === 6) {
+      status = '整套 6 项 · 不附片号';
+      hint = '已选整套六项，按流程咨询，不附参考片号。将一起确认六项交付物与各环节的衔接方式。' + (notice === 'dropped' ? '原参考片已放下。' : '');
+    }
+    if (n === 1 && notice === 'restored') hint += '已恢复参考片号。';
+    $('#skillStatus').textContent = status;
+    $('#skillHint').textContent = hint;
+    var refNote = $('#skillRefHiddenNote');
+    if (n === 1 && reference) {
+      refNote.hidden = false;
+      refNote.textContent = '参考片：' + workTitle(reference.work) + '（' + reference.work.id + '）';
+    } else {
+      refNote.hidden = true; refNote.textContent = '';
+    }
+    $('#skillCta').textContent = n === 0 ? '咨询所选 0 项' : '咨询所选 ' + n + ' 项';
+    $('#skillCta').disabled = n === 0;
+    $('#skillClear').hidden = n === 0;
+  }
 
-    markInvalid('name', !name);
-    markInvalid('contact', !contact);
-    markInvalid('need', need.length < 6);
+  function onSkillChange() {
+    selected = checkedSkills();
+    var notice = '';
+    var n = selected.length;
+    if (n >= 2 && reference) {
+      lastReference = reference; reference = null; notice = 'dropped';
+    } else if (n === 1 && !reference && lastReference) {
+      reference = lastReference; notice = 'restored';
+    } else if (n === 0) {
+      /* 保留 lastReference，方便重新选回一项时恢复 */
+    }
+    renderSkills(notice);
+    if (n === 1) {
+      syncSkillContext();
+    } else if (n >= 2) {
+      syncSkillContext();
+    } else {
+      // 0 项：回到未选状态，不覆盖用户从卡片带来的成品/流程咨询
+      syncSkillContext();
+    }
+  }
+  skillBoxes.forEach(function (b) { b.addEventListener('change', onSkillChange); });
 
-    if (!name) errors.push({ name: 'name', msg: '请填写称呼' });
-    if (!contact) errors.push({ name: 'contact', msg: '请留下一种联系方式' });
-    if (need.length < 6) errors.push({ name: 'need', msg: '请至少填写 6 个字' });
-    return errors;
+  function skillContext() {
+    var n = selected.length;
+    if (n === 0) {
+      if (reference) return { type: workType(reference.work), skill: '', workId: reference.work.id, note: '咨询同款制作。选单项可保留这条参考片号。' };
+      return null;
+    }
+    if (n === 1) return { type: '单项 Skill', skill: selected[0], workId: reference ? reference.work.id : '', note: reference ? '带片咨询这一项：保留参考片号。' : '一次代办交本次成果，技能定制另交说明和样例。' };
+    if (n === 6) return { type: '整套流程', skill: selected.join('、'), workId: '', note: '整套 6 项，不附参考片号。将一起确认六项交付物与各环节的衔接方式。' };
+    return { type: '自动化流程', skill: selected.join('、'), workId: '', note: '已选' + numCN(n) + '项，按流程咨询，不附参考片号。将一起确认交付物和' + (n === 2 ? '两个环节' : n + ' 个环节') + '的衔接方式。' };
+  }
+  function syncSkillContext() {
+    var sc = skillContext();
+    if (!sc) { clearContextDOM(); return; }
+    setInquiry(sc.type, sc.skill, sc.workId, sc.note, false, 'skills');
+  }
+
+  $('#skillClear').addEventListener('click', function () {
+    setChecks([]); selected = []; reference = null; lastReference = null;
+    renderSkills(); clearContextDOM(); toast('已清除选择。');
+  });
+  $('#skillCta').addEventListener('click', function () {
+    if (!selected.length) return;
+    var sc = skillContext(); if (!sc) return;
+    setInquiry(sc.type, sc.skill, sc.workId, sc.note, true, 'skills');
+    scrollToEl($('#contact'));
+    setTimeout(function () { var f = $('#f-need'); if (f && !f.value) { try { f.focus({ preventScroll: true }); } catch (e) {} } }, 450);
+  });
+
+  $$('[data-pick-skill]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var name = btn.dataset.pickSkill;
+      var box = skillBoxes.filter(function (b) { return b.dataset.skill === name; })[0];
+      if (!box) return;
+      box.checked = !box.checked;
+      onSkillChange();
+      scrollToEl($('#skills'));
+      toast(box.checked ? '已加入「' + name + '」' : '已移除「' + name + '」');
+    });
+  });
+  $('[data-guide-consult]').addEventListener('click', function () {
+    setChecks(['拆片分析', '剧情编剧', '导演分镜与制作', '后期剪辑与审片']);
+    onSkillChange();
+    scrollToEl($('#skills'));
+    toast('已按分镜示意选中 4 个环节，不附片号。');
+  });
+
+  /* 技能详情 */
+  var skillDialog = $('#skillDialog'), skillDialogSkill = '后期剪辑与审片';
+  function openSkillDetail(name) {
+    var d = SKILLS[name]; if (!d) return;
+    skillDialogSkill = name;
+    $('#skillDialogCrumb').textContent = name;
+    $('#skillDialogTitle').textContent = name;
+    $('#skillDialogLead').textContent = d.lead;
+    $('#skillDialogProvide').textContent = d.provide;
+    $('#skillDialogDeliver').textContent = d.deliver;
+    $('#skillDialogExtra').textContent = d.extra;
+    $('#cutDemo').hidden = !d.cut;
+    var refTitle = $('#skillDialogRefTitle'), refNote = $('#skillDialogRefNote');
+    if (reference) {
+      $('#refDemo').hidden = false;
+      refTitle.textContent = workTitle(reference.work) + ' · ' + reference.work.id;
+      refNote.textContent = '带片咨询这一项时，会在需求中保留这条参考片号；多选或整套不附片。';
+      $('#skillDialogAsk').textContent = '带片咨询这一项';
+    } else {
+      $('#refDemo').hidden = true;
+      $('#skillDialogAsk').textContent = '咨询这一项';
+    }
+    var isChecked = checkedSkills().indexOf(name) !== -1;
+    $('#skillDialogToggle').textContent = isChecked ? '查看已选组合' : '加入多选组合';
+    if (!skillDialog.open) skillDialog.showModal();
+    lockScroll(true);
+  }
+  skillDialog.addEventListener('close', function () { lockScroll(false); });
+  skillDialog.addEventListener('cancel', function (e) { e.preventDefault(); skillDialog.close(); });
+  $$('[data-skill-detail]').forEach(function (b) { b.addEventListener('click', function () { openSkillDetail(b.dataset.skillDetail); }); });
+  $('#skillDialogAsk').addEventListener('click', function () {
+    var name = skillDialogSkill;
+    setChecks([name]);
+    selected = [name];
+    if (lastReference) reference = lastReference;
+    renderSkills();
+    skillDialog.close();
+    var sc = skillContext();
+    if (sc) {
+      setInquiry(sc.type, sc.skill, sc.workId, sc.note, true, 'skill-detail');
+      scrollToEl($('#contact'));
+      if (!reference) toast('已选择「' + name + '」。选样片可保留参考片号。');
+      else toast('已选择「' + name + '」，保留参考片号。');
+    }
+  });
+  $('#skillDialogToggle').addEventListener('click', function () {
+    var name = skillDialogSkill;
+    var box = skillBoxes.filter(function (b) { return b.dataset.skill === name; })[0];
+    if (box) box.checked = true;
+    onSkillChange();
+    skillDialog.close();
+    scrollToEl($('#skills'));
+    toast('已加入技能库，可继续多选；多选不附片号。');
+  });
+
+  /* ---------------- 咨询上下文与表单 ---------------- */
+  var form = $('#inquiryForm'), ctxBar = $('#ctxBar'), ctxType = $('#ctxType'), ctxTitle = $('#ctxTitle'), ctxCode = $('#ctxCode'), ctxNote = $('#ctxNote');
+  var ctxPickSkill = $('#ctxPickSkill'), ctxDelivery = $('#ctxDelivery'), ctxDeliveryLabel = $('#ctxDeliveryLabel'), ctxClear = $('#ctxClear');
+  var hidden = {
+    productType: form.elements.productType,
+    skill: form.elements.skill,
+    workId: form.elements.workId,
+    deliveryMode: form.elements.deliveryMode,
+    source: form.elements.source
   };
+  var deliveryMode = '';
+  function clearContextDOM() {
+    ctxBar.hidden = true;
+    hidden.productType.value = '待确认'; hidden.skill.value = ''; hidden.workId.value = ''; hidden.source.value = 'contact-form';
+    deliveryMode = ''; hidden.deliveryMode.value = '';
+    ctxDeliveryLabel.hidden = true; ctxDeliveryLabel.textContent = '';
+  }
+  function setInquiry(type, skill, workId, note, keepDelivery, source) {
+    var w = workId ? byId[workId] : null;
+    hidden.productType.value = type || '待确认';
+    hidden.skill.value = skill || '';
+    hidden.workId.value = w ? w.id : '';
+    hidden.source.value = source || 'contact';
+    ctxBar.hidden = false;
+    var showPick = false, showDelivery = false;
+    if (type === '单项 Skill') {
+      ctxType.textContent = w ? '单项服务 · ' + skill : '单项服务';
+      ctxTitle.textContent = w ? workTitle(w) : skill;
+      ctxCode.hidden = !w; ctxCode.textContent = w ? w.id + ' · ' + w.duration + ' · 带片咨询这一项' : '';
+      ctxNote.textContent = note || '';
+      showDelivery = true;
+      if (!keepDelivery && !deliveryMode) { deliveryMode = ''; hidden.deliveryMode.value = ''; }
+    } else if (type === '自动化流程') {
+      var names = (skill || '').split('、').filter(Boolean);
+      if (w) {
+        ctxType.textContent = '自动化流程';
+        ctxTitle.textContent = workTitle(w);
+        ctxCode.hidden = false; ctxCode.textContent = w.id + ' · ' + w.duration + ' · 流程实录';
+        ctxNote.textContent = note || '咨询流程搭建。带这条片选单项可保留这条参考片号；多选或整套不附片号。';
+        showPick = true;
+      } else {
+        ctxType.textContent = '自动化流程 · 已选 ' + names.length + ' 项';
+        ctxTitle.textContent = names.join(' × ');
+        ctxCode.hidden = false; ctxCode.textContent = '不附参考片号';
+        ctxNote.textContent = note || '';
+      }
+    } else if (type === '整套流程') {
+      ctxType.textContent = '整套流程 · 6 项';
+      ctxTitle.textContent = (skill || '').split('、').join(' × ');
+      ctxCode.hidden = false; ctxCode.textContent = '不附参考片号';
+      ctxNote.textContent = note || '';
+    } else if (w) {
+      ctxType.textContent = type || '成品视频';
+      ctxTitle.textContent = workTitle(w);
+      ctxCode.hidden = false; ctxCode.textContent = w.id + ' · ' + w.duration;
+      ctxNote.textContent = note || (type === '自动化流程' ? '咨询流程搭建。' : '咨询同款制作。');
+      showPick = true;
+    } else {
+      ctxType.textContent = type || '待确认';
+      ctxTitle.textContent = type === '成品视频' ? '成品视频制作' : type === '自动化流程' ? '自动化流程搭建' : '还没确定，先沟通';
+      ctxCode.hidden = true; ctxCode.textContent = '';
+      ctxNote.textContent = note || '先用几句话描述目标、素材和期限，我们会人工联系确认范围。';
+    }
+    ctxPickSkill.hidden = !showPick;
+    ctxDelivery.hidden = !showDelivery;
+    ctxClear.textContent = w ? '清除参考' : '清除选择';
+    if (!showDelivery) {
+      deliveryMode = ''; hidden.deliveryMode.value = '';
+      ctxDeliveryLabel.hidden = true; ctxDeliveryLabel.textContent = '';
+    } else if (deliveryMode) {
+      ctxDeliveryLabel.hidden = false; ctxDeliveryLabel.textContent = '交付方式：' + deliveryMode;
+    } else {
+      ctxDeliveryLabel.hidden = true; ctxDeliveryLabel.textContent = '';
+    }
+  }
+  function inquireWork(id, type) {
+    var w = byId[id]; if (!w) return;
+    type = type || workType(w);
+    lastReference = { work: w, type: type };
+    reference = lastReference;
+    setChecks([]); selected = [];
+    renderSkills();
+    deliveryMode = ''; hidden.deliveryMode.value = '';
+    var note = type === '自动化流程' ? '咨询流程搭建。带这条片选单项可保留这条参考片号；多选或整套不附片号。' : '咨询同款制作。带这条片选单项可保留这条参考片号。';
+    setInquiry(type, '', w.id, note, false, 'work-card');
+    scrollToEl($('#contact'));
+    toast('已带上参考片，补充需求即可。');
+  }
+  $$('[data-inquire-work]').forEach(function (b) {
+    b.addEventListener('click', function () { inquireWork(b.dataset.inquireWork, b.dataset.type || undefined); });
+  });
+  $$('[data-inquire-type]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var type = b.dataset.inquireType || '待确认';
+      reference = null; lastReference = null; deliveryMode = ''; hidden.deliveryMode.value = '';
+      setChecks([]); selected = [];
+      renderSkills();
+      setInquiry(type, '', '', '', false, 'service-card');
+      scrollToEl($('#contact'));
+      if (type === '待确认') { try { $('#f-need').focus({ preventScroll: true }); } catch (e) {} }
+    });
+  });
+  ctxClear.addEventListener('click', function () {
+    reference = null; lastReference = null;
+    setChecks([]); selected = [];
+    renderSkills(); clearContextDOM();
+    toast('已清除参考与选择。');
+  });
+  ctxPickSkill.addEventListener('click', function () {
+    scrollToEl($('#skills'));
+    toast('选一个环节，可保留这条参考片号。');
+  });
 
-  if (form) {
-    form.addEventListener('input', (e) => {
-      const wrap = e.target.closest('.field');
-      if (wrap && wrap.dataset.invalid === 'true' && e.target.value.trim()) {
-        markInvalid(e.target.name, e.target.name === 'need' && e.target.value.trim().length < 6);
+  /* 交付方式 G44 */
+  var deliveryDialog = $('#deliveryDialog');
+  function openDelivery() {
+    var crumb = [];
+    if (selected.length === 1) crumb.push(selected[0]);
+    if (reference) crumb.push(workTitle(reference.work));
+    $('#deliveryCrumb').textContent = crumb.join(' · ') || '先沟通也可以';
+    $$('input[name="deliveryChoice"]', deliveryDialog).forEach(function (r) {
+      r.checked = r.value === (deliveryMode || '还没确定，先沟通');
+    });
+    if (!deliveryDialog.open) deliveryDialog.showModal();
+    lockScroll(true);
+  }
+  ctxDelivery.addEventListener('click', openDelivery);
+  deliveryDialog.addEventListener('close', function () { lockScroll(false); });
+  deliveryDialog.addEventListener('cancel', function (e) { e.preventDefault(); deliveryDialog.close(); });
+  $('#deliveryConfirm').addEventListener('click', function () {
+    var checked = $('input[name="deliveryChoice"]:checked', deliveryDialog);
+    deliveryMode = checked ? checked.value : '还没确定，先沟通';
+    hidden.deliveryMode.value = deliveryMode;
+    ctxDeliveryLabel.hidden = false; ctxDeliveryLabel.textContent = '交付方式：' + deliveryMode;
+    deliveryDialog.close();
+    toast('已记录交付方式，未提交需求。');
+  });
+
+  /* ---------------- 本地校验与提交 G45 ---------------- */
+  var result = $('#studioResult'), submitBtn = $('#studioSubmit');
+  var fields = {
+    name: { input: $('#f-name'), err: $('#errName') },
+    contact: { input: $('#f-contact'), err: $('#errContact') },
+    need: { input: $('#f-need'), err: $('#errNeed') }
+  };
+  function mark(f, invalid) {
+    f.input.setAttribute('aria-invalid', String(invalid));
+    f.err.classList.toggle('show', invalid);
+  }
+  function validate() {
+    var errors = [];
+    var name = fields.name.input.value.trim();
+    var contact = fields.contact.input.value.trim();
+    var need = fields.need.input.value.trim();
+    var badName = !name, badContact = !contact, badNeed = need.length < 6;
+    mark(fields.name, badName); mark(fields.contact, badContact); mark(fields.need, badNeed);
+    if (badName) errors.push({ field: 'name', msg: '请填写称呼。' });
+    if (badContact) errors.push({ field: 'contact', msg: '请填写联系方式。' });
+    if (badNeed) errors.push({ field: 'need', msg: '请至少填写 6 个字。' });
+    return errors;
+  }
+  Object.keys(fields).forEach(function (k) {
+    fields[k].input.addEventListener('input', function () {
+      var f = fields[k];
+      if (f.input.getAttribute('aria-invalid') === 'true') {
+        var ok = k === 'need' ? f.input.value.trim().length >= 6 : f.input.value.trim().length > 0;
+        if (ok) mark(f, false);
+      }
+      if (result.classList.contains('show') && result.dataset.state === 'error') {
+        result.classList.remove('show'); result.dataset.state = '';
       }
     });
+  });
+  function showResult(state, html) {
+    result.dataset.state = state;
+    result.innerHTML = html;
+    result.classList.add('show');
+  }
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    result.classList.remove('show'); result.dataset.state = ''; result.textContent = '';
+    var errors = validate();
+    if (errors.length) {
+      showResult('error', errors.map(function (x) { return x.msg; }).join(' '));
+      fields[errors[0].field].input.focus();
+      return;
+    }
+    var payload = {
+      name: fields.name.input.value.trim(),
+      contact: fields.contact.input.value.trim(),
+      company: form.elements.company.value.trim(),
+      need: fields.need.input.value.trim(),
+      budget: form.elements.budget.value,
+      deadline: form.elements.deadline.value.trim(),
+      productType: hidden.productType.value || '待确认',
+      skill: hidden.skill.value || '',
+      deliveryMode: hidden.deliveryMode.value || '',
+      workId: hidden.workId.value || '',
+      source: hidden.source.value || 'contact-form',
+      website: form.elements.website.value || '',
+      utm: ''
+    };
+    if (IS_LOCAL) {
+      showResult('local', '<strong>本地预演：</strong>表单校验通过，没有发送到线上，也没有生成线索编号。' + (payload.workId ? ' 参考片号：' + payload.workId + '。' : ''));
+      return;
+    }
+    var original = submitBtn.textContent;
+    submitBtn.disabled = true; submitBtn.textContent = '提交中…';
+    fetch('/api/leads', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload) })
+      .then(function (res) { return res.json().catch(function () { return {}; }).then(function (data) { if (!res.ok) throw new Error(data.error || '提交失败，请稍后再试'); return data; }); })
+      .then(function (data) {
+        function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
+        showResult('ok', '已收到，线索编号 <code>' + esc(data.id) + '</code>。我们会通过 <b>' + esc(payload.contact) + '</b> 人工联系你确认范围与报价，这一步不产生费用。');
+        form.reset(); clearContextDOM(); reference = null; lastReference = null; setChecks([]); selected = []; renderSkills();
+      })
+      .catch(function (err) {
+        showResult('error', (err && err.message) || '提交失败，请稍后再试，或稍后用同一联系方式再来一次。');
+      })
+      .then(function () {
+        submitBtn.disabled = false; submitBtn.textContent = original;
+      });
+  });
 
-    form.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      if (!result) return;
-      result.dataset.state = '';
-      result.textContent = '';
-
-      const errors = validate();
-      if (errors.length) {
-        const first = fieldWrap(errors[0].name)?.querySelector('input, textarea');
-        if (first) first.focus();
-        result.dataset.state = 'error';
-        result.textContent = errors[0].msg;
-        return;
-      }
-
-      const payload = {
-        name: form.elements.name.value.trim(),
-        contact: form.elements.contact.value.trim(),
-        company: form.elements.company.value.trim(),
-        need: form.elements.need.value.trim(),
-        budget: form.elements.budget.value,
-        deadline: form.elements.deadline.value.trim(),
-        productType: hidden.productType?.value || '待确认',
-        skill: hidden.skill?.value || '',
-        workId: hidden.workId?.value || '',
-        source: hidden.source?.value || 'contact-form',
-        website: form.elements.website?.value || '',
-        utm,
-      };
-
-      const original = submitBtn.textContent;
-      submitBtn.textContent = '提交中…';
-      submitBtn.classList.add('is-busy');
-      submitBtn.disabled = true;
-
-      try {
-        const res = await fetch('/api/leads', {
-          method: 'POST',
-          headers: { 'content-type': 'application/json' },
-          body: JSON.stringify(payload),
-        });
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok) throw new Error(data.error || '提交失败，请稍后再试');
-
-        result.dataset.state = 'ok';
-        result.innerHTML = `已收到，线索编号 <code>${esc(data.id)}</code>。我们会通过 <b>${esc(payload.contact)}</b> 人工联系你确认范围与报价，这一步不产生费用。`;
-        form.reset();
-        $('.form__optional').open = false;
-        setContext({});
-        if (contextBar) contextBar.dataset.on = 'false';
-        if (hidden.source) hidden.source.value = 'contact-form';
-      } catch (err) {
-        result.dataset.state = 'error';
-        result.textContent = err.message || '提交失败，请稍后再试，或稍后用同一联系方式再来一次。';
-      } finally {
-        submitBtn.textContent = original;
-        submitBtn.classList.remove('is-busy');
-        submitBtn.disabled = false;
-      }
-    });
+  /* 初始状态 */
+  renderSkills();
+  if (location.hash === '#options') {
+    var opt = $('#options'); if (opt) { opt.open = true; }
   }
 })();

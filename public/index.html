@@ -1,404 +1,542 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AI 视频工坊 · Skill Studio｜短视频制作与自动化流程搭建</title>
-<meta name="description" content="为创作者、品牌和团队制作短视频，提供脚本、剪辑、单项 Skill 和自动化流程搭建。选择参考样片，咨询制作方案。">
-<meta property="og:title" content="AI 视频工坊 · Skill Studio">
-<meta property="og:description" content="从需求简报、脚本、生成、剪辑到质检交付，查看完整视频生产流程与可复用 Skill。">
-<meta name="theme-color" content="#0B0D10">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230B0D10'/%3E%3Crect x='7' y='7' width='18' height='18' fill='none' stroke='%23F0A64A'/%3E%3Cpath d='M14 12l7 4-7 4z' fill='%23F0A64A'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="assets/styles.css?v=launch-2">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI 视频工坊 · SKILL STUDIO — Morain</title>
+  <meta name="description" content="AI 视频工坊：短视频制作、技能定制和制作流程搭建。查看样片与流程实录，按单项或组合环节咨询制作。咨询不收费，付费生成与发布需另行授权。">
+  <link rel="canonical" href="https://video.morain.xin/" />
+  <meta property="og:title" content="AI 视频工坊 · SKILL STUDIO" />
+  <meta property="og:description" content="成片制作、单项委托与制作流程搭建。旧衣箱上的机械鸟、渡口的第三声等 9 条样片。" />
+  <meta property="og:type" content="website" />
+  <meta name="theme-color" content="#0c0d10" />
+  <link rel="icon" type="image/png" sizes="64x64" href="assets/morain-favicon.png" />
+  <link rel="apple-touch-icon" href="assets/morain-logo.png" />
+  <link rel="stylesheet" href="assets/cinema.css" />
 </head>
-<body>
-<a class="skip-link" href="#main">跳到主要内容</a>
-<div class="reading-progress" aria-hidden="true"><span data-reading-progress></span></div>
-
+<body id="top">
+<a class="skip-link" href="#main">跳到内容</a>
 <header class="site-header">
   <div class="wrap site-header__inner">
-    <a class="brand" href="index.html" aria-label="AI 视频工坊 首页">
-      <span class="brand__mark" aria-hidden="true"></span>
-      <span class="brand__text">AI 视频工坊<span>SKILL STUDIO</span></span>
-    </a>
+    <a class="brand" href="#top" aria-label="AI 视频工坊，回到顶部"><img src="assets/morain-logo.png" width="32" height="32" alt="" /><span>AI 视频工坊</span><small>SKILL STUDIO</small></a>
     <nav class="nav" aria-label="主导航">
-      <a href="#works">作品</a>
-      <a href="#process">自动化流程</a>
-      <a href="#skills">Skills</a>
-      <a href="#services">服务</a>
-      <a href="#faq">常见问题</a>
+      <a href="#works" data-nav="works">作品</a>
+      <a href="#process" data-nav="process">自动化流程</a>
+      <a href="#skills" data-nav="skills">技能库</a>
+      <a href="#services" data-nav="services">服务</a>
+      <a href="#faq" data-nav="faq">常见问题</a>
     </nav>
-    <a class="btn btn--primary btn--sm header-cta" href="#contact" data-cta data-source="header">咨询制作</a>
-    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-menu" aria-label="打开菜单">
-      <span aria-hidden="true"></span>
-    </button>
+    <a class="header-mobile-cta" href="#contact">咨询制作</a>
+    <a class="header-cta" href="#contact">咨询制作</a>
+    <button class="menu-toggle" id="menuToggle" type="button" aria-label="打开菜单" aria-haspopup="dialog" aria-controls="mobileMenu"><span></span></button>
   </div>
-  <div class="mobile-menu" id="mobile-menu" data-open="false">
-    <a href="#works">作品</a>
-    <a href="#process">自动化流程</a>
-    <a href="#skills">Skills</a>
-    <a href="#services">服务</a>
-    <a href="#faq">常见问题</a>
-    <a class="btn btn--primary" href="#contact" data-cta data-source="mobile-menu">提交制作需求</a>
-  </div>
+  <div class="reading-progress" aria-hidden="true"><span id="readBar"></span></div>
 </header>
 
 <main id="main">
-  <!-- HERO -->
-  <section class="hero">
-    <div class="wrap hero__grid">
-      <div>
-        <span class="eyebrow">AI 短视频制作工作室</span>
-        <h1>从一条短片，<br>到<em>持续出片。</em></h1>
-        <p class="hero__sub">想推广产品？我们从脚本到剪辑交付成片。<br>想让团队自己做？我们帮你搭建视频生产流程。</p>
+  <!-- ================= 首屏 G01–G04 ================= -->
+  <section class="hero wrap" aria-labelledby="heroTitle">
+    <div class="hero__grid">
+      <figure class="hero__media" id="exhibitFigure">
+        <div class="hero__frame">
+          <img src="assets/posters/exhibit.jpg" width="900" height="1200" alt="上海美术馆内，旧衣箱上方展开双翼的机械鸟装置" fetchpriority="high" />
+          <button class="hero__play" type="button" data-play-work="case-ferry24-exhibit" aria-label="播放 旧衣箱上的机械鸟"><span class="tri" aria-hidden="true"></span></button>
+        </div>
+        <figcaption class="hero__caption"><span>01 / 09</span><span>上海美术馆 · 现场照片</span></figcaption>
+      </figure>
+      <div class="hero__copy">
+        <div class="hero__kicker"><span class="lab">作品选映</span><a href="#works">全部 9 条 <span aria-hidden="true">›</span></a></div>
+        <h1 id="heroTitle">旧衣箱上的机械鸟</h1>
+        <p class="hero__meta"><span>展览导赏</span><i>/</i><span>用户案例</span><i>/</i><span>00:30</span></p>
+        <p class="hero__desc">上海美术馆，王从义《飞翔的幻想》。<br>影片由现场照生成，观众、运镜与环境声为演绎。</p>
         <div class="hero__actions">
-          <a class="btn btn--primary" href="#works">浏览作品 <span aria-hidden="true">↓</span></a>
-          <a class="btn btn--ghost" href="#contact" data-cta data-source="hero">咨询制作方案</a>
+          <button class="btn-p" type="button" data-play-work="case-ferry24-exhibit"><span class="tri" aria-hidden="true"></span> 播放样片</button>
+          <button class="btn-g" type="button" data-inquire-work="case-ferry24-exhibit" data-type="成品视频">咨询同款制作</button>
+          <button class="hero__interactive" type="button" data-open-docent>互动看展 · 找细节</button>
         </div>
-        <!-- preview:start --><a class="hero__demo" href="#process" data-work="speakgo-walkthrough" aria-haspopup="dialog">
-          <span aria-hidden="true">▶</span> 看工作流实录 <small>06:50</small>
-        </a><!-- preview:end -->
-      </div>
-      <div class="player-shell">
-        <div class="workflow-showcase" aria-label="完整视频制作流程：需求简报、选题脚本、素材生成、剪辑包装、质量检查、人工复核交付">
-          <div class="workflow-showcase__top"><span>VIDEO PRODUCTION</span><span>完整制作流程</span></div>
-          <div class="workflow-showcase__line" aria-hidden="true"></div>
-          <ol class="workflow-showcase__steps">
-            <li><b>01</b><span>需求简报</span><small>目标 · 平台 · 素材</small></li>
-            <li><b>02</b><span>选题脚本</span><small>创意 · 镜头 · 文案</small></li>
-            <li><b>03</b><span>素材生成</span><small>拍摄 · AI · 资产</small></li>
-            <li><b>04</b><span>剪辑包装</span><small>节奏 · 字幕 · 声音</small></li>
-            <li><b>05</b><span>质量检查</span><small>画幅 · 时长 · 内容</small></li>
-            <li class="workflow-showcase__human"><b>06</b><span>人工复核交付</span><small>确认 · 记录 · 归档</small></li>
-          </ol>
-          <a class="workflow-showcase__link" href="#process">查看每一步怎么做 <span aria-hidden="true">↓</span></a>
+        <div class="hero__dramas" aria-label="短剧线索">
+          <a class="drama" href="#works" data-play-work="case-ferry24-night">
+            <img src="assets/posters/drama-up.jpg" alt="" loading="lazy" />
+            <span class="drama__body"><span class="drama__kicker">短剧 · 上篇</span><b>渡口的第三声</b><span class="drama__sub">上篇《断后》</span><span class="drama__dur">01:26</span></span>
+          </a>
+          <a class="drama" href="#works" data-play-work="case-ferry24-morning">
+            <img src="assets/posters/drama-down.jpg" alt="" loading="lazy" />
+            <span class="drama__body"><span class="drama__kicker">短剧 · 下篇</span><b>渡口的第三声</b><span class="drama__sub">下篇《归乡》</span><span class="drama__dur">01:36</span></span>
+          </a>
         </div>
+        <div class="hero__tail"><span>成片制作、单项委托与制作流程搭建</span><a href="#skills">选一项技能</a><a href="#services">查看服务范围</a></div>
       </div>
     </div>
   </section>
 
-  <!-- WORKS -->
-  <section class="section" id="works">
-    <div class="wrap">
+  <!-- ================= 样片集 GR05–GR08 ================= -->
+  <section class="works" id="works" aria-labelledby="worksTitle">
+    <div class="wrap section">
+      <div class="works__toolbar">
+        <h2 id="worksTitle">样片集</h2>
+        <div class="chip-row" role="group" aria-label="筛选样片">
+          <button class="chip" type="button" data-filter="all" aria-pressed="true">全部 9</button>
+          <button class="chip" type="button" data-filter="cases" aria-pressed="false">用户案例 3</button>
+        </div>
+      </div>
+
+      <div id="caseGroup">
+        <div class="case-grid">
+          <article class="case-card" data-work-id="case-ferry24-exhibit">
+            <button class="case-card__poster" type="button" data-play-work="case-ferry24-exhibit" aria-label="播放 旧衣箱上的机械鸟">
+              <img src="assets/posters/exhibit.jpg" alt="旧衣箱上的机械鸟" loading="lazy" />
+              <span class="case-card__play" aria-hidden="true"><span class="tri"></span></span>
+              <span class="case-card__dur">00:30</span>
+            </button>
+            <div class="case-card__body">
+              <h3>旧衣箱上的机械鸟</h3>
+              <p class="case-card__sub"><span>王从义《飞翔的幻想》</span><span class="case-card__dur-inline">00:30</span></p>
+              <p class="case-card__desc"><span class="desc-desktop">王从义《飞翔的幻想》 · 影片由现场照生成。观众、运镜与环境声为演绎。</span><span class="desc-mobile">由现场照生成，观众、运镜与环境声为演绎。</span></p>
+              <div class="case-card__acts">
+                <button type="button" data-open-docent>互动讲解</button>
+                <button type="button" data-inquire-work="case-ferry24-exhibit" data-type="成品视频">咨询同款制作 <span aria-hidden="true">→</span></button>
+              </div>
+            </div>
+          </article>
+          <article class="case-card" data-work-id="case-ferry24-night">
+            <button class="case-card__poster" type="button" data-play-work="case-ferry24-night" aria-label="播放 渡口的第三声 上篇《断后》">
+              <img src="assets/posters/drama-up.jpg" alt="渡口的第三声 上篇《断后》" loading="lazy" />
+              <span class="case-card__play" aria-hidden="true"><span class="tri"></span></span>
+              <span class="case-card__dur">01:26</span>
+            </button>
+            <div class="case-card__body">
+              <h3>渡口的第三声<span class="case-card__part">上篇《断后》</span></h3>
+              <p class="case-card__sub"><span>上篇《断后》</span><span class="case-card__dur-inline">01:26</span></p>
+              <p class="case-card__desc"><span class="desc-desktop">火光逼近渡口，沈岚送乡亲上船。从剧本、分镜到成片，由用户提案走完制作流程。</span><span class="desc-mobile">原创 AI 漫剧 · 中文字幕</span></p>
+              <div class="case-card__acts">
+                <button type="button" data-inquire-work="case-ferry24-night" data-type="成品视频">咨询同款制作 <span aria-hidden="true">→</span></button>
+              </div>
+            </div>
+          </article>
+          <article class="case-card" data-work-id="case-ferry24-morning">
+            <button class="case-card__poster" type="button" data-play-work="case-ferry24-morning" aria-label="播放 渡口的第三声 下篇《归乡》">
+              <img src="assets/posters/drama-down.jpg" alt="渡口的第三声 下篇《归乡》" loading="lazy" />
+              <span class="case-card__play" aria-hidden="true"><span class="tri"></span></span>
+              <span class="case-card__dur">01:36</span>
+            </button>
+            <div class="case-card__body">
+              <h3>渡口的第三声<span class="case-card__part">下篇《归乡》</span></h3>
+              <p class="case-card__sub"><span>下篇《归乡》</span><span class="case-card__dur-inline">01:36</span></p>
+              <p class="case-card__desc"><span class="desc-desktop">同一座渡口，天光换了颜色。续篇延续上篇的人物与声音线索，把结局留给了水面。</span><span class="desc-mobile">原创 AI 漫剧 · 中文字幕</span></p>
+              <div class="case-card__acts">
+                <button type="button" data-inquire-work="case-ferry24-morning" data-type="成品视频">咨询同款制作 <span aria-hidden="true">→</span></button>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+
+      <div id="reelGroup">
+        <p class="works-summary" id="worksSummary">本段 6 条，另有 3 条用户案例，合计 9 条。</p>
+        <article class="flow-card" data-work-id="media-1798115363358-dc4ef9">
+          <button class="flow-card__shot" type="button" data-play-work="media-1798115363358-dc4ef9" aria-label="播放流程实录 从产出到发布一键搞定">
+            <img src="assets/posters/flow.jpg" alt="流程实录画面" loading="lazy" /><span class="flow-card__dur">06:50</span>
+          </button>
+          <div class="flow-card__body">
+            <p class="flow-card__kicker"><span>流程实录</span><i>/</i><span>06:50</span></p>
+            <div class="flow-card__head"><h3>从产出到发布一键搞定</h3><span class="flow-card__time">06:50</span></div>
+            <p>把选题、素材与生成、剪辑包装、质检和发布前预检串成一条可复核的流程。仅为流程演示，本站不提供一键投稿。</p>
+            <div class="flow-card__acts">
+              <button class="flow-link" type="button" data-play-work="media-1798115363358-dc4ef9">播放实录 <span aria-hidden="true">›</span></button>
+              <button class="flow-link" type="button" data-inquire-work="media-1798115363358-dc4ef9" data-type="自动化流程">咨询流程搭建 <span aria-hidden="true">→</span></button>
+            </div>
+          </div>
+        </article>
+        <div class="reel-grid">
+          <article class="reel-card" data-work-id="media-1798081297687-dcfb72">
+            <button class="reel-card__poster" type="button" data-play-work="media-1798081297687-dcfb72" aria-label="播放 咖啡冰拿铁 · 用户提案"><img src="assets/posters/latte.jpg" alt="咖啡冰拿铁" loading="lazy" /></button>
+            <div class="reel-card__info"><h3>咖啡冰拿铁 · 用户提案</h3><p class="meta"><span class="tri" aria-hidden="true"></span> 00:24 · AI 生成画面</p></div><button class="reel-card__ask" type="button" data-inquire-work="media-1798081297687-dcfb72" data-type="成品视频">咨询同款 <span aria-hidden="true">›</span></button>
+          </article>
+          <article class="reel-card" data-work-id="media-1797576271354-94d0c2">
+            <button class="reel-card__poster" type="button" data-play-work="media-1797576271354-94d0c2" aria-label="播放 川渝卤味 · 一盘两种脆"><img src="assets/posters/luwei.jpg" alt="川渝卤味" loading="lazy" /></button>
+            <div class="reel-card__info"><h3>川渝卤味 · 一盘两种脆</h3><p class="meta"><span class="tri" aria-hidden="true"></span> 01:04 · AI 情景演绎</p></div><button class="reel-card__ask" type="button" data-inquire-work="media-1797576271354-94d0c2" data-type="成品视频">咨询同款 <span aria-hidden="true">›</span></button>
+          </article>
+          <article class="reel-card" data-work-id="media-1797576198649-765f7a">
+            <button class="reel-card__poster" type="button" data-play-work="media-1797576198649-765f7a" aria-label="播放 烤红薯的两种吃法"><img src="assets/posters/sweetpotato.jpg" alt="烤红薯" loading="lazy" /></button>
+            <div class="reel-card__info"><h3>烤红薯的两种吃法</h3><p class="meta"><span class="tri" aria-hidden="true"></span> 01:00 · AI 剧情演绎</p></div><button class="reel-card__ask" type="button" data-inquire-work="media-1797576198649-765f7a" data-type="成品视频">咨询同款 <span aria-hidden="true">›</span></button>
+          </article>
+          <article class="reel-card" data-work-id="media-1797576110260-742448">
+            <button class="reel-card__poster" type="button" data-play-work="media-1797576110260-742448" aria-label="播放 威陵大厦 · 你在哪？"><img src="assets/posters/weiling.jpg" alt="威陵大厦" loading="lazy" /></button>
+            <div class="reel-card__info"><h3>威陵大厦 · 你在哪？</h3><p class="meta"><span class="tri" aria-hidden="true"></span> 00:56 · 楼宇实景结合演绎</p></div><button class="reel-card__ask" type="button" data-inquire-work="media-1797576110260-742448" data-type="成品视频">咨询同款 <span aria-hidden="true">›</span></button>
+          </article>
+          <article class="reel-card" data-work-id="media-1797576106151-3213ab">
+            <button class="reel-card__poster" type="button" data-play-work="media-1797576106151-3213ab" aria-label="播放 探店 Vlog · 烤红薯配酸奶"><img src="assets/posters/vlog.jpg" alt="探店 Vlog" loading="lazy" /></button>
+            <div class="reel-card__info"><h3>探店 Vlog · 烤红薯配酸奶</h3><p class="meta"><span class="tri" aria-hidden="true"></span> 00:45 · AI 情景演绎</p></div><button class="reel-card__ask" type="button" data-inquire-work="media-1797576106151-3213ab" data-type="成品视频">咨询同款 <span aria-hidden="true">›</span></button>
+          </article>
+        </div>
+      </div>
+
+      <div class="works-foot">
+        <span>咨询时会附上所选作品。样片中的品牌和门店不代表合作关系。</span>
+        <span>仅为流程演示，本站不提供一键投稿。</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 技能库 G19–G24 ================= -->
+  <section class="skills" id="skills" aria-labelledby="skillsTitle">
+    <div class="wrap section">
       <div class="section-head">
-        <span class="eyebrow">Selected works</span>
-        <h2>找到你想拍的那一条</h2>
-        <p>点开样片看完整视频，咨询时会自动附上你选的作品。</p>
-      </div>
-
-      <!-- preview:start --><div class="works__filter" role="group" aria-label="按类型筛选作品">
-        <button class="chip" type="button" data-filter="all" aria-pressed="true">全部<b>4</b></button>
-        <button class="chip" type="button" data-filter="drama" aria-pressed="false">情景短剧<b>1</b></button>
-        <button class="chip" type="button" data-filter="ai" aria-pressed="false">AI 短片<b>2</b></button>
-        <button class="chip" type="button" data-filter="process" aria-pressed="false">流程实录<b>1</b></button>
-      </div><!-- preview:end -->
-
-      <div class="works__grid" data-works-grid data-filter="all">
-        <noscript>
-          <p class="works__noscript">播放样片需要启用 JavaScript。</p>
-        </noscript>
-      </div>
-
-      <p class="works__disclaimer">片中出现的人物、门店与品牌属于画面内容本身，本页不对合作关系、投放数据或商业成效作任何声明。要核对某条素材的来源与授权，可以在沟通时索取清单。</p>
-
-      <div class="works__cta">
         <div>
-          <span class="eyebrow">下一步</span>
-          <h3>没找到合适的参考？</h3>
-          <p>说明产品、目标平台、时长和可用素材，我们先判断这件事该做成片、做 Skill，还是搭流程。</p>
+          <p class="eyebrow">技能库</p>
+          <h2 id="skillsTitle">选择制作环节</h2>
         </div>
-        <a class="btn btn--ghost" href="#contact" data-cta data-source="works-cta" data-type="成品视频">描述我的需求</a>
+        <a class="link-arrow" href="#skill-guide">看制作示例</a>
+      </div>
+      <p class="section-lead">六项技能可以单独委托，也可以组合。单项可保留一条参考片；多选或整套不附片号。</p>
+
+      <div class="skill-list" id="skillList">
+        <div class="skill-item"><label class="skill-check"><input type="checkbox" data-skill="拆片分析" /><span class="skill-box" aria-hidden="true"></span><span class="skill-txt"><b>拆片分析</b><span>镜头与声音笔记</span></span></label><button class="skill-more" type="button" data-skill-detail="拆片分析">了解详情</button></div>
+        <div class="skill-item"><label class="skill-check"><input type="checkbox" data-skill="剧情编剧" /><span class="skill-box" aria-hidden="true"></span><span class="skill-txt"><b>剧情编剧</b><span>分场剧本与对白</span></span></label><button class="skill-more" type="button" data-skill-detail="剧情编剧">了解详情</button></div>
+        <div class="skill-item"><label class="skill-check"><input type="checkbox" data-skill="导演分镜与制作" /><span class="skill-box" aria-hidden="true"></span><span class="skill-txt"><b>导演分镜与制作</b><span>镜头表与拍摄提示</span></span></label><button class="skill-more" type="button" data-skill-detail="导演分镜与制作">了解详情</button></div>
+        <div class="skill-item"><label class="skill-check"><input type="checkbox" data-skill="后期剪辑与审片" /><span class="skill-box" aria-hidden="true"></span><span class="skill-txt"><b>后期剪辑与审片</b><span>成片或审片记录</span></span></label><button class="skill-more" type="button" data-skill-detail="后期剪辑与审片">了解详情</button></div>
+        <div class="skill-item"><label class="skill-check"><input type="checkbox" data-skill="发布与运营" /><span class="skill-box" aria-hidden="true"></span><span class="skill-txt"><b>发布与运营</b><span>投稿预检与回执</span></span></label><button class="skill-more" type="button" data-skill-detail="发布与运营">了解详情</button></div>
+        <div class="skill-item"><label class="skill-check"><input type="checkbox" data-skill="电脑与浏览器操作" /><span class="skill-box" aria-hidden="true"></span><span class="skill-txt"><b>电脑与浏览器操作</b><span>核对与操作记录</span></span></label><button class="skill-more" type="button" data-skill-detail="电脑与浏览器操作">了解详情</button></div>
+      </div>
+
+      <div class="skills-bar" id="skillsBar" aria-live="polite">
+        <div>
+          <p class="skills-bar__status" id="skillStatus">已选 0 项 · 不附片号</p>
+          <p class="skills-bar__hint" id="skillHint">可先勾选一个环节。单项可保留参考片号；多选或整套不附片。</p>
+          <p class="skills-bar__ref" id="skillRefHiddenNote" hidden></p>
+        </div>
+        <div class="skills-bar__acts">
+          <button class="btn-t btn-sm" type="button" id="skillClear" hidden>重选</button>
+          <button class="btn-p btn-sm" type="button" id="skillCta" disabled>咨询所选 0 项</button>
+        </div>
+        <div class="skills-bar__foot">
+          <span>确认范围后再报价，提交需求不收费。</span>
+          <span>仅接受单项或组合咨询，未开放自助运行和投稿。</span>
+        </div>
       </div>
     </div>
   </section>
 
-  <!-- PROCESS -->
-  <section class="section" id="process" style="border-top:1px solid var(--line)">
+  <!-- ================= 分镜示意 G37/G38 ================= -->
+  <section class="guide" id="skill-guide" aria-labelledby="guideTitle">
+    <div class="wrap section">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">制作示例 · 分镜示意，不附片</p>
+          <h2 id="guideTitle">生活 Vlog · 小栖买菜，赶去码头</h2>
+        </div>
+        <span class="tag orange">分镜示意，不附片</span>
+      </div>
+      <p class="section-lead">三格原创示意，对应六项技能在同一条片里的分工。点击格下的技能名，可直接把它加入上面的技能库选择。</p>
+
+      <div class="guide-grid">
+        <article class="story">
+          <div class="story__art">
+            <svg viewBox="0 0 320 200" role="img" aria-label="分镜示意 01：小栖在菜摊前称菜付款">
+              <rect width="320" height="200" fill="#f3ead9"/>
+              <rect x="0" y="158" width="320" height="42" fill="#e4d6bd"/>
+              <path d="M18 34h150l16 34H4z" fill="#3e6b57"/>
+              <path d="M44 34h22l-8 34H24zM90 34h22l-4 34H74zM136 34h22l2 34H124z" fill="#f7f1e3" opacity=".9"/>
+              <rect x="22" y="88" width="142" height="70" rx="4" fill="#b98858"/>
+              <rect x="30" y="96" width="126" height="10" rx="3" fill="#d8ab79"/>
+              <rect x="34" y="128" width="34" height="24" rx="4" fill="#e9dfcb"/><circle cx="44" cy="126" r="7" fill="#7fa36a"/><circle cx="55" cy="125" r="8" fill="#e76f3c"/><circle cx="62" cy="128" r="6" fill="#7fa36a"/>
+              <rect x="76" y="130" width="30" height="22" rx="4" fill="#e9dfcb"/><circle cx="84" cy="128" r="7" fill="#e0b14a"/><circle cx="95" cy="128" r="7" fill="#7fa36a"/>
+              <!-- vendor -->
+              <circle cx="146" cy="66" r="13" fill="#f0c9a4"/><path d="M133 63c2-10 24-12 27 0-6-4-20-4-27 0z" fill="#2a2f33"/>
+              <path d="M126 110c2-26 38-28 42 0z" fill="#f7f1e3"/><rect x="128" y="110" width="40" height="26" rx="3" fill="#3e6b57"/>
+              <!-- scale -->
+              <rect x="94" y="101" width="36" height="6" rx="2" fill="#2a2f33"/><rect x="108" y="107" width="8" height="16" fill="#2a2f33"/><rect x="98" y="121" width="28" height="8" rx="3" fill="#2a2f33"/>
+              <path d="M102 100c6-8 16-8 22 0z" fill="#e76f3c"/><circle cx="110" cy="94" r="5" fill="#7fa36a"/><circle cx="118" cy="95" r="4" fill="#e0b14a"/>
+              <!-- Xiaoxi -->
+              <circle cx="248" cy="76" r="17" fill="#f0c9a4"/><path d="M231 74c2-14 32-16 35 0-8-5-26-5-35 0z" fill="#2a2f33"/><circle cx="231" cy="62" r="7" fill="#2a2f33"/>
+              <path d="M222 116c4-22 48-24 52 0z" fill="#3e6b57"/>
+              <path d="M226 116h44l-5 46h-34z" fill="#f7f1e3"/>
+              <path d="M262 128c16 2 28 10 30 24" stroke="#f0c9a4" stroke-width="8" stroke-linecap="round" fill="none"/>
+              <path d="M276 148c18-4 30 0 34 12h-44c0-6 4-10 10-12z" fill="#c89b6a"/>
+              <path d="M276 144c6-12 22-10 26 4" stroke="#c89b6a" stroke-width="3" fill="none"/>
+              <circle cx="290" cy="152" r="6" fill="#e76f3c"/><circle cx="300" cy="154" r="5" fill="#7fa36a"/>
+              <!-- speech -->
+              <rect x="56" y="12" width="76" height="26" rx="13" fill="#fffaf0" stroke="#2a2f33" stroke-width="2"/>
+              <text x="94" y="30" text-anchor="middle" font-size="13" font-weight="700" fill="#2a2f33" font-family="PingFang SC, sans-serif">十五块</text>
+              <path d="M84 38l6 8 6-8z" fill="#fffaf0" stroke="#2a2f33" stroke-width="2"/>
+            </svg>
+          </div>
+          <div class="story__body">
+            <p class="story__no">01 · 称菜付款</p>
+            <h3>摊主报“十五块”</h3>
+            <p>等秤盘稳了，听清“十五块”再付款。现场的人声、秤盘和找零，是后面剪辑要保留的声音细节。</p>
+            <div class="story__tags"><button type="button" data-pick-skill="拆片分析">拆片分析</button><button type="button" data-pick-skill="导演分镜与制作">导演分镜与制作</button><button type="button" data-pick-skill="后期剪辑与审片">后期剪辑与审片</button></div>
+          </div>
+        </article>
+
+        <article class="story">
+          <div class="story__art">
+            <svg viewBox="0 0 320 200" role="img" aria-label="分镜示意 02：小栖提篮走出市场，远处响起船笛">
+              <rect width="320" height="200" fill="#eef0e6"/>
+              <rect x="0" y="156" width="320" height="44" fill="#d9d5c4"/>
+              <path d="M0 158h320v-10H0z" fill="#c7c2ad"/>
+              <!-- market gate -->
+              <rect x="16" y="54" width="10" height="104" fill="#b98858"/><rect x="98" y="54" width="10" height="104" fill="#b98858"/>
+              <path d="M8 54h108l-8 26H16z" fill="#3e6b57"/>
+              <path d="M8 80h108l-4 12H12z" fill="#f7f1e3"/>
+              <text x="62" y="72" text-anchor="middle" font-size="12" font-weight="800" fill="#f7f1e3" font-family="PingFang SC, sans-serif">菜市场</text>
+              <rect x="28" y="112" width="22" height="22" rx="3" fill="#e9dfcb"/><circle cx="36" cy="110" r="6" fill="#7fa36a"/><circle cx="44" cy="110" r="5" fill="#e76f3c"/>
+              <!-- Xiaoxi walking right -->
+              <circle cx="178" cy="82" r="16" fill="#f0c9a4"/><path d="M162 80c2-14 30-15 33 0-7-5-25-5-33 0z" fill="#2a2f33"/><circle cx="162" cy="68" r="7" fill="#2a2f33"/>
+              <path d="M152 120c4-20 46-22 50 0z" fill="#3e6b57"/>
+              <path d="M156 120h42l-4 36h-34z" fill="#f7f1e3"/>
+              <path d="M166 138c-4 10-4 18 0 24M184 138c4 10 4 18 0 24" stroke="#2a2f33" stroke-width="6" stroke-linecap="round"/>
+              <path d="M198 126c12 4 18 12 16 22" stroke="#f0c9a4" stroke-width="8" stroke-linecap="round" fill="none"/>
+              <path d="M206 148c14-4 26 0 30 10h-40c1-5 4-8 10-10z" fill="#c89b6a"/><circle cx="222" cy="152" r="6" fill="#e76f3c"/><circle cx="230" cy="154" r="5" fill="#7fa36a"/>
+              <!-- motion lines -->
+              <path d="M140 96h18M136 112h14M142 128h10" stroke="#9b9a8c" stroke-width="2.5" stroke-linecap="round"/>
+              <!-- sound waves from harbor -->
+              <path d="M250 64c8 8 8 22 0 30M262 54c14 14 14 38 0 52" stroke="#e76f3c" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+              <path d="M282 48l10 4-10 4z" fill="#e76f3c"/>
+              <text x="270" y="110" text-anchor="middle" font-size="11.5" font-weight="700" fill="#b7542a" font-family="PingFang SC, sans-serif">船笛提前响起</text>
+              <!-- clock corner -->
+              <circle cx="296" cy="30" r="14" fill="#fffaf0" stroke="#2a2f33" stroke-width="2"/><path d="M296 30v-7M296 30l5 3" stroke="#2a2f33" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div class="story__body">
+            <p class="story__no">02 · 提篮出市场</p>
+            <h3>船笛在此提前响起</h3>
+            <p>小栖刚出市场，船笛就先进入声音。画面还在市场，声音已经把观众带到码头。</p>
+            <div class="story__tags"><button type="button" data-pick-skill="剧情编剧">剧情编剧</button><button type="button" data-pick-skill="后期剪辑与审片">后期剪辑与审片</button><button type="button" data-pick-skill="发布与运营">发布与运营</button></div>
+          </div>
+        </article>
+
+        <article class="story">
+          <div class="story__art">
+            <svg viewBox="0 0 320 200" role="img" aria-label="分镜示意 03：小栖赶到码头，渡船这时才入画">
+              <rect width="320" height="200" fill="#dfe9ec"/>
+              <rect x="0" y="128" width="320" height="72" fill="#8fb6c2"/>
+              <path d="M0 136c30-6 56 6 86 0s56 6 86 0 56 6 86 0 44 4 62 1v12c-20 4-40-2-62 1s-42-6-72 0-58-6-88 0-52-6-78 0-20-2-20-2z" fill="#a9c9d2" opacity=".8"/>
+              <!-- dock -->
+              <path d="M0 146h150l16 26H0z" fill="#b98858"/>
+              <path d="M0 156h158M0 166h166" stroke="#9c6e42" stroke-width="2"/>
+              <rect x="20" y="158" width="8" height="26" fill="#8a5f38"/><rect x="118" y="158" width="8" height="26" fill="#8a5f38"/>
+              <!-- boat enters from right -->
+              <path d="M206 128h98l-14 24h-70z" fill="#fffaf0"/>
+              <rect x="232" y="106" width="44" height="24" rx="3" fill="#f7f1e3"/><rect x="240" y="112" width="9" height="9" fill="#375a66"/><rect x="254" y="112" width="9" height="9" fill="#375a66"/>
+              <rect x="252" y="92" width="4" height="16" fill="#2a2f33"/><path d="M256 94l16 6-16 4z" fill="#e76f3c"/>
+              <path d="M198 146c22-4 40-2 56 0s34 2 58 0" stroke="#fff" stroke-width="2" stroke-linecap="round" fill="none" opacity=".7"/>
+              <!-- Xiaoxi on dock with basket, waving -->
+              <circle cx="82" cy="92" r="16" fill="#f0c9a4"/><path d="M66 90c2-14 30-15 33 0-7-5-25-5-33 0z" fill="#2a2f33"/><circle cx="66" cy="78" r="7" fill="#2a2f33"/>
+              <path d="M56 130c4-20 46-22 50 0z" fill="#3e6b57"/><path d="M60 130h42l-4 26h-34z" fill="#f7f1e3"/>
+              <path d="M102 118c10-8 18-16 20-24" stroke="#f0c9a4" stroke-width="8" stroke-linecap="round" fill="none"/>
+              <path d="M124 92l4-10M130 96l8-8" stroke="#e76f3c" stroke-width="2.5" stroke-linecap="round"/>
+              <path d="M42 142c14-4 26 0 30 10H34c0-5 3-8 8-10z" fill="#c89b6a"/><circle cx="58" cy="146" r="6" fill="#e76f3c"/><circle cx="66" cy="148" r="5" fill="#7fa36a"/>
+              <!-- birds -->
+              <path d="M172 44c6-6 12-6 16 0 4-6 10-6 16 0" stroke="#375a66" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+              <text x="268" y="164" text-anchor="middle" font-size="11.5" font-weight="700" fill="#fffaf0" font-family="PingFang SC, sans-serif">船到这时才入画</text>
+            </svg>
+          </div>
+          <div class="story__body">
+            <p class="story__no">03 · 赶到码头</p>
+            <h3>船到这时才入画</h3>
+            <p>小栖跑到码头，渡船这时才从右边进入画面。前两格埋下的声音，在这一格对上画面。</p>
+            <div class="story__tags"><button type="button" data-pick-skill="导演分镜与制作">导演分镜与制作</button><button type="button" data-pick-skill="电脑与浏览器操作">电脑与浏览器操作</button><button type="button" data-pick-skill="发布与运营">发布与运营</button></div>
+          </div>
+        </article>
+      </div>
+
+      <div class="guide-foot">
+        <p>分镜示意，不附片。多选不附参考片号。发布需另行授权。</p>
+        <button class="btn-g btn-sm" type="button" data-guide-consult>咨询多环节制作</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 服务 G31/G32 ================= -->
+  <section class="section" id="services" aria-labelledby="servicesTitle">
     <div class="wrap">
       <div class="section-head">
-        <span class="eyebrow">Pipeline / 自动化流程</span>
-        <h2>自动的是重复劳动，<br>不是判断。</h2>
-        <p>节点之间的交接有输入输出约定，发现问题就退回对应步骤。付费生成、事实核对、品牌与授权，始终由人在现场确认。</p>
-      </div>
-
-      <div class="process__track">
-        <div class="steps">
-          <div class="step">
-            <span class="step__dot" aria-hidden="true"></span>
-            <span class="step__no">01</span>
-            <h3>Brief 输入</h3>
-            <p>产品事实、投放平台、时长画幅、可用素材，写成结构化任务文件。</p>
-          </div>
-          <div class="step">
-            <span class="step__dot" aria-hidden="true"></span>
-            <span class="step__no">02</span>
-            <h3>选题与脚本</h3>
-            <p>把卖点压成一条能拍出来的行动线，先定字幕，再定画面。</p>
-          </div>
-          <div class="step">
-            <span class="step__dot" aria-hidden="true"></span>
-            <span class="step__no">03</span>
-            <h3>素材与生成</h3>
-            <p>按确认参数提交生成，额度与规格在提交前显式确认，不默认加价档位。</p>
-          </div>
-          <div class="step">
-            <span class="step__dot" aria-hidden="true"></span>
-            <span class="step__no">04</span>
-            <h3>剪辑包装</h3>
-            <p>节奏、首帧、字幕位置、封面帧，按平台安全区处理。</p>
-          </div>
-          <div class="step">
-            <span class="step__dot" aria-hidden="true"></span>
-            <span class="step__no">05</span>
-            <h3>质量检查</h3>
-            <p>分辨率、时长、画幅、字幕文案逐项跑校验，不合格不出门。</p>
-          </div>
-          <div class="step step--human">
-            <span class="step__dot" aria-hidden="true"></span>
-            <span class="step__no">06</span>
-            <h3>人工复核 · 交付</h3>
-            <p>事实、品牌口径、素材授权由人最后过一遍，附记录交付。</p>
-          </div>
+        <div>
+          <p class="eyebrow">服务</p>
+          <h2 id="servicesTitle">需要哪种交付？</h2>
         </div>
+        <a class="link-arrow" href="#works">从样片开始选</a>
       </div>
-
-      <p class="process__note">这不是「全自动无人值守」。它自动化的是重复劳动和检查项；停下来做判断的地方，我们留给人。</p>
+      <p class="section-lead">四种服务可单独委托。确认范围后再报价；提交需求不下单、不收费。</p>
+      <div class="svc-grid">
+        <article class="svc-card">
+          <p class="k">01 · 成品视频</p>
+          <h3>直接交付可投放的成片</h3>
+          <p>有产品资料或门店实拍，需要一条能直接投放的短片。</p>
+          <ul><li>交付：成片、封面与逐项质检记录。</li><li>时长与规格按平台确认；发布前需另行授权。</li></ul>
+          <div class="acts"><button class="btn-p btn-sm" type="button" data-inquire-type="成品视频">咨询制作</button><a href="#works">先从样片选</a></div>
+        </article>
+        <article class="svc-card">
+          <p class="k">02 · 单项服务</p>
+          <h3>只做其中的一个环节</h3>
+          <p>只修一处剪点，或只做拆片、编剧、分镜、发布预检中的一项。</p>
+          <ul><li>可选一次代办，也可定制可复用技能与说明。</li><li>单项可保留一条参考片；多选或整套不附片号。</li></ul>
+          <div class="acts"><a href="#skills">选技能</a><a href="#skill-guide">看分镜示意</a></div>
+        </article>
+        <article class="svc-card">
+          <p class="k">03 · 自动化生产流程</p>
+          <h3>把重复劳动交给流程</h3>
+          <p>想让团队按同一套步骤稳定出片，每一步都可复核。</p>
+          <ul><li>交付：任务简报、流程与质检清单、留档规范。</li><li>先确认范围、工具与权限，再谈报价与周期。</li></ul>
+          <div class="acts"><button class="btn-p btn-sm" type="button" data-inquire-type="自动化流程">咨询流程</button><button type="button" data-play-work="media-1798115363358-dc4ef9">看制作过程</button></div>
+        </article>
+        <article class="svc-card">
+          <p class="k">04 · 按需定制</p>
+          <h3>还没想好做成片还是流程</h3>
+          <p>先把目标和手头素材说清楚，再判断什么值得做。</p>
+          <ul><li>先讨论目标、素材、期限与可行性。</li><li>需要定制技能时，先出说明和样例再确认。</li></ul>
+          <div class="acts"><button class="btn-p btn-sm" type="button" data-inquire-type="待确认">聊聊需求</button><a href="#faq">合作与授权</a></div>
+        </article>
+      </div>
+      <div class="svc-foot"><span>咨询不收费，提交需求不下单。</span><span>付费生成、换号、定时和发布需另行授权。</span></div>
     </div>
   </section>
 
-  <!-- SKILLS -->
-  <section class="section" id="skills" style="border-top:1px solid var(--line)">
-    <div class="wrap">
+  <!-- ================= 自动化流程 G33/G34 ================= -->
+  <section class="process" id="process" aria-labelledby="processTitle">
+    <div class="wrap section">
       <div class="section-head">
-        <span class="eyebrow">Skills / 技能库</span>
-        <h2>一个 Skill，<br>就是一次做对之后不再重来。</h2>
-        <p>每个 Skill 都必须是能跑的东西：明确的输入、可检验的输出、出问题时知道什么时候该停。</p>
-      </div>
-
-      <article class="skill-card">
-        <div class="skill-card__main">
-          <div class="skill-card__head">
-            <span class="tag tag--live">在售</span>
-            <span class="tag">视频 · 品牌约束 · 质检</span>
-          </div>
-          <h3>短视频全流程生产 Skill</h3>
-          <p class="skill-card__summary">
-            按品牌约束生成可执行的任务 Brief，通过 WorkBuddy 执行生成，再用质检脚本逐项核对成片。
-            它把「这条视频是怎么做出来的」写成流程，而不是一句一次性提示词；遇到登录、额度不清、规格不支持等情况会停下来等人。
-          </p>
-          <div class="skill-card__io">
-            <div>
-              <h4>输入</h4>
-              <ul>
-                <li>产品资料、目标受众与传播目标</li>
-                <li>平台、时长、画幅与可用素材</li>
-                <li>品牌口径、审核人和交付要求</li>
-              </ul>
-            </div>
-            <div>
-              <h4>输出</h4>
-              <ul>
-                <li>可执行 Brief、脚本与镜头清单</li>
-                <li>成片、字幕与平台发布素材</li>
-                <li>质检记录和人工复核结果</li>
-              </ul>
-            </div>
-          </div>
-          <div class="skill-card__foot">
-            <a class="btn btn--primary btn--sm" href="#contact" data-cta data-source="skill-video-production" data-type="单项 Skill" data-skill="短视频全流程生产 Skill">咨询这个 Skill</a>
-            <div class="skill-card__tags">
-            <span class="tag">适合：需要稳定出片的团队</span>
-            <span class="tag">从 Brief 到交付</span>
-            </div>
-          </div>
+        <div>
+          <p class="eyebrow">自动化流程</p>
+          <h2 id="processTitle">从需求到交付，六步走完</h2>
         </div>
-        <div class="skill-card__media skill-card__media--pipeline">
-          <div class="pipeline-board" aria-label="Brief 输入、脚本拆解、素材与生成、剪辑包装、质量检查、人工确认、交付归档">
-            <span class="pipeline-board__label">WORKFLOW MAP · 07 NODES</span>
-            <div class="pipeline-board__nodes">
-              <span>Brief</span><i>→</i><span>脚本</span><i>→</i><span>素材 / 生成</span><i>→</i><span>剪辑</span><i>→</i><span>质检</span><i>→</i><strong>人工复核</strong><i>→</i><span>交付</span>
-            </div>
-            <p>每一步都有输入、输出和检查项<br>异常回到对应节点，确认后再继续</p>
-            <a href="#process">展开完整制作流程 <span aria-hidden="true">↓</span></a>
-          </div>
-        </div>
-      </article>
-
-      <div class="skill-coming">
-        <p>其他 Skill 正在打磨中，没有可验证的产物之前不会挂出来充数。你有想固定下来的环节，也可以直接提。</p>
-        <a class="btn btn--ghost btn--sm" href="#contact" data-cta data-source="skills-coming">提一个想固定的环节</a>
       </div>
-    </div>
-  </section>
-
-  <!-- SERVICES -->
-  <section class="section" id="services" style="border-top:1px solid var(--line)">
-    <div class="wrap">
-      <div class="section-head">
-        <span class="eyebrow">Services / 服务</span>
-        <h2>从一条成片，到一套系统。</h2>
-        <p>看过作品和生产方式后，再选择适合自己的交付深度。四种服务可以单独购买，不捆绑。</p>
-      </div>
-      <div class="services__grid">
-        <article class="service" data-index="01">
-          <h3>成品视频</h3>
-          <p>你给产品事实和上线时间，我们按约定平台规格交付成片、封面和质检记录。</p>
-          <dl><div><dt>适合</dt><dd>有明确节点的推广片、新品片、应用商店预览</dd></div><div><dt>交付物</dt><dd>成片文件（竖屏/横屏）、封面帧、逐项质检记录</dd></div></dl>
-          <a class="btn btn--ghost btn--sm" href="#contact" data-cta data-source="service-video" data-type="成品视频">咨询此服务</a>
-        </article>
-        <article class="service" data-index="02">
-          <h3>单项 Skill</h3>
-          <p>把某个环节的做法沉淀成可复用技能：输入明确、输出可验、失败有停损条件。</p>
-          <dl><div><dt>适合</dt><dd>已有制作能力，只缺某一环的稳定方法</dd></div><div><dt>交付物</dt><dd>Skill 文件与说明、输入输出约定、示例产物与质检方法</dd></div></dl>
-          <a class="btn btn--ghost btn--sm" href="#skills">看现有 Skill</a>
-        </article>
-        <article class="service" data-index="03">
-          <h3>自动化生产流程</h3>
-          <p>拆解从选题到发布的链路，定好输入、节点和质检关口，成为团队可重复运行的系统。</p>
-          <dl><div><dt>适合</dt><dd>需要稳定周更或日更、每次都从头开始的团队</dd></div><div><dt>交付物</dt><dd>任务 Brief、执行流程、质检清单、运行与留档规范</dd></div></dl>
-          <a class="btn btn--ghost btn--sm" href="#contact" data-cta data-source="service-pipeline" data-type="流程搭建">咨询此服务</a>
-        </article>
-        <article class="service" data-index="04">
-          <h3>按需定制</h3>
-          <p>目标、平台、素材和期限由你定，我们先一起判断适合做成片还是搭流程。</p>
-          <dl><div><dt>适合</dt><dd>还没想清楚该做哪种，或需求不止一条视频</dd></div><div><dt>交付物</dt><dd>先给方案判断，再按确认范围制作</dd></div></dl>
-          <a class="btn btn--ghost btn--sm" href="#contact" data-cta data-source="service-custom" data-type="团队定制">聊聊你的情况</a>
-        </article>
-      </div>
-    </div>
-  </section>
-
-  <!-- ENGAGEMENT -->
-  <section class="section section--tight" style="border-top:1px solid var(--line)">
-    <div class="wrap">
-      <div class="section-head" style="margin-bottom:36px">
-        <span class="eyebrow">Engagement / 合作方式</span>
-        <h2 style="font-size:clamp(24px,3vw,32px);margin-bottom:0">从提交需求到交付，只有五个阶段。</h2>
-      </div>
-      <ol class="engagement">
-        <li><h3>提交需求</h3><p>告诉我们做什么视频、卡在哪一步。</p></li>
-        <li><h3>人工沟通</h3><p>确认范围、素材与可行性，再谈报价。</p></li>
-        <li><h3>确认方案</h3><p>形式、周期、验收标准写清楚。</p></li>
-        <li><h3>制作与质检</h3><p>过程可查，节点不合格就退回。</p></li>
-        <li><h3>交付</h3><p>成片 + 质检记录，流程可复用。</p></li>
+      <ol class="steps">
+        <li><span class="no">01</span><b>需求简报</b><span>目标、平台、素材和期限先写清楚。</span></li>
+        <li><span class="no">02</span><b>选题与脚本</b><span>确认选题方向、脚本或分镜后再进入制作。</span></li>
+        <li><span class="no">03</span><b>素材与生成</b><span>先确认参数和费用，再做付费生成。</span></li>
+        <li><span class="no">04</span><b>剪辑与包装</b><span>字幕、节奏、声音与封面统一处理。</span></li>
+        <li><span class="no">05</span><b>质量检查</b><span>逐项核对画面、声音、字幕和导出规格。</span></li>
+        <li><span class="no">06</span><b>人工复核与交付</b><span>人工看完成片再交付，问题留痕可回查。</span></li>
       </ol>
-      <p class="process__note" style="margin-top:36px">提交表单不等于下单，也不产生费用。所有范围与价格都在人工沟通后以确认方案为准。</p>
+      <div class="flow-promo">
+        <button type="button" data-play-work="media-1798115363358-dc4ef9" aria-label="播放流程实录" style="border:0;padding:0;background:none;border-radius:10px;overflow:hidden"><img src="assets/posters/flow.jpg" alt="从产出到发布一键搞定 流程实录封面" loading="lazy" /></button>
+        <div>
+          <p class="eyebrow">流程实录 · 06:50</p>
+          <h3>从产出到发布一键搞定</h3>
+          <p>仅为流程演示，本站不提供一键投稿。付费生成、换号、定时和发布需另行授权。</p>
+          <div class="acts"><button class="btn-p btn-sm" type="button" data-play-work="media-1798115363358-dc4ef9">看制作过程</button><button class="btn-g btn-sm" type="button" data-inquire-work="media-1798115363358-dc4ef9" data-type="自动化流程">咨询流程搭建</button></div>
+        </div>
+      </div>
+      <div class="process-cta"><button class="btn-p" type="button" data-inquire-type="待确认">咨询制作</button></div>
     </div>
   </section>
 
-  <!-- FAQ -->
-  <section class="section" id="faq" style="border-top:1px solid var(--line)">
-    <div class="wrap">
-      <div class="section-head">
-        <span class="eyebrow">FAQ / 常见问题</span>
-        <h2>先说清楚，再合作。</h2>
+  <!-- ================= 常见问题 G39/G40 ================= -->
+  <section class="section" id="faq" aria-labelledby="faqTitle">
+    <div class="wrap faq-grid">
+      <div class="faq-side" id="faq-auth">
+        <p class="eyebrow">常见问题 · FAQ</p>
+        <h2 id="faqTitle">合作与授权</h2>
+        <p>咨询不收费，实际范围与价格以双方确认的方案为准。涉及查看草稿、附片、付费生成、换号、定时和发布，均需另行授权。</p>
+        <ol class="faq-steps">
+          <li><span class="no">01</span>提交需求</li>
+          <li><span class="no">02</span>人工沟通</li>
+          <li><span class="no">03</span>确认方案</li>
+          <li><span class="no">04</span>制作与质检</li>
+          <li><span class="no">05</span>交付</li>
+        </ol>
+        <a class="btn-g btn-sm" href="#contact">描述我的需求</a>
       </div>
-      <div class="faq">
-        <details>
-          <summary>你们只卖 Skill 吗？</summary>
-          <p>不是。Skill 只是四种交付形态之一。多数客户实际需要的是成品视频或流程搭建——Skill 更适合已经有人在做、但做法不稳定的团队。第一次沟通时我们会先说清哪一种对你更划算，包括「什么都不用买」这种情况。</p>
+      <div class="faq-list">
+        <details open>
+          <summary>同意查看草稿或附片，会直接发布吗？</summary>
+          <p>不会。查看只读指定账号的原稿，附片只添加约定版本并核对预览。换号、付费生成、定时和发布需另行授权；超时先查原稿，结果未确认时不重复附片。请勿填写账号密码或验证码。</p>
         </details>
         <details>
-          <summary>能不能接我现有的工具和流程？</summary>
-          <p>可以评估。我们能做的是把 Skill 接到你已有的执行环境里，并按你的验收标准补质检。但需要你先给出可用的接口或明确的输入输出格式；没有确认过的系统集成，我们不会在方案里写成「已支持」。</p>
+          <summary>只听到一处重音，能单独修几帧吗？</summary>
+          <p>可以按单项「后期剪辑与审片」咨询。请说明大致时间码、想保留的那句原话和期望结果，先确认范围与费用，再决定如何修。</p>
+        </details>
+        <details>
+          <summary>只检查一句对白，需要整套工程吗？</summary>
+          <p>不需要。可以只选「后期剪辑与审片」或「拆片分析」中的一项，交付审片记录或镜头与声音笔记。</p>
+        </details>
+        <details>
+          <summary>换剪辑工具，怎样确认可以继续？</summary>
+          <p>可在「电脑与浏览器操作」里核对工程导出格式、素材路径和操作记录；具体可行性与交接方式以人工沟通确认为准。</p>
+        </details>
+        <details>
+          <summary>只提供 Skill 吗？</summary>
+          <p>不是。可以只委托一次成片或单项服务，也可以定制可复用技能、说明与样例；按你的交付需要选择。</p>
+        </details>
+        <details>
+          <summary>能接已有的工具和流程吗？</summary>
+          <p>可以先把现有工具、素材和流程说明发来。我们先人工评估衔接方式和缺口，再确认交付范围。</p>
         </details>
         <details>
           <summary>价格和周期怎么定？</summary>
-          <p>按交付形态和素材情况定，线上不标固定价。单条成片通常按条计，流程搭建与 Skill 按范围计。周期取决于素材是否齐备、是否需要多次重生成——这些在确认方案时会写成明确的节点。</p>
+          <p>咨询不收费。确认范围、交付物和周期后人工报价，实际价格以双方确认的方案为准；付费生成前会再次确认参数与费用。</p>
         </details>
         <details>
-          <summary>作品画面里的品牌和门店，是合作客户吗？</summary>
-          <p>页面按画面类型和内容描述陈列，不据此声明合作关系、授权范围或投放成效。需要核对某条素材的来源，可以在沟通时索取清单。样片展示制作过程与形式，不代表其他项目会得到相同结果。</p>
-        </details>
-        <details>
-          <summary>提交表单之后会发生什么？</summary>
-          <p>本站按日期和推广编号汇总到站次数。需求会进入我们的线索记录，由人工查看后通过你留下的微信、电话或邮箱联系你。表单只用于这次需求沟通，不会用于其他推送，也不会索要身份证、支付信息等无关资料。</p>
+          <summary>片里的品牌和门店都是客户吗？</summary>
+          <p>不是。样片中的品牌和门店只说明画面内容，不代表合作关系或商业效果；用户案例中的作品另有来源说明。</p>
         </details>
       </div>
     </div>
   </section>
 
-  <!-- CONTACT -->
-  <section class="section contact" id="contact">
-    <div class="wrap contact__grid">
-      <div class="contact__lead">
-        <span class="eyebrow">Contact / 联系</span>
-        <h2>聊聊你想做的视频</h2>
-        <p>先说说你的产品和想触达的人。还没有脚本或预算，也可以直接咨询。</p>
-        <ul class="contact__facts">
-          <li><b>回复方式</b> 通过你留下的联系方式人工回复</li>
-          <li><b>沟通内容</b> 范围、可行性与报价，先判断再报价</li>
-          <li><b>信息用途</b> 仅用于本次需求沟通</li>
-        </ul>
-      </div>
-
-      <form class="form" id="lead-form" novalidate>
-        <div class="form__context" data-context data-on="false" aria-live="polite">
-          <span>来自</span>
-          <b data-context-text></b>
-          <button type="button" data-context-clear>清除</button>
+  <!-- ================= 咨询表单 G17/18/25/27/29/41/42/44/45 ================= -->
+  <section class="contact" id="contact" aria-labelledby="contactTitle">
+    <div class="wrap section">
+      <form class="contact-card" id="inquiryForm" novalidate>
+        <div class="contact-head">
+          <h2 id="contactTitle">说说你的需求</h2>
+          <a href="#services">服务范围 →</a>
         </div>
+        <p class="contact-lead">可以先描述目标和手头的素材。我们会人工沟通，确认范围后再报价。</p>
 
-        <div class="form__row">
-          <div class="field" data-field="name">
-            <label for="f-name">怎么称呼你<i aria-hidden="true">*</i></label>
-            <input id="f-name" name="name" type="text" maxlength="60" autocomplete="name" placeholder="例如：李工 / 阿柯" required>
-            <span class="field__error">请填写称呼</span>
-          </div>
-          <div class="field" data-field="contact">
-            <label for="f-contact">联系方式<i aria-hidden="true">*</i></label>
-            <input id="f-contact" name="contact" required type="text" maxlength="120" placeholder="微信、手机或邮箱">
-            <span class="field__hint">仅用于本次沟通。</span>
-            <span class="field__error">请至少留下一种联系方式</span>
+        <div class="ctx" id="ctxBar" hidden>
+          <div class="ctx__top"><span class="ctx__type" id="ctxType">成品视频</span><button class="btn-t btn-xs" type="button" id="ctxClear">清除参考</button></div>
+          <p class="ctx__title" id="ctxTitle">旧衣箱上的机械鸟</p>
+          <p class="ctx__code" id="ctxCode">case-ferry24-exhibit · 00:30</p>
+          <p class="ctx__note" id="ctxNote">咨询同款制作。</p>
+          <div class="ctx__acts">
+            <button type="button" id="ctxPickSkill">带这条片选单项</button>
+            <button type="button" id="ctxDelivery">选择交付方式</button>
+            <span id="ctxDeliveryLabel" hidden></span>
           </div>
         </div>
 
-        <div class="field" data-field="need">
-          <label for="f-need">需求说明<i aria-hidden="true">*</i></label>
-          <textarea id="f-need" name="need" required minlength="6" maxlength="1500" placeholder="例如：想给记账 App 拍一条 30 秒抖音竖屏宣传片，突出一键记账，已有录屏。"></textarea>
-          <span class="field__error">请至少填写 6 个字</span>
+        <div class="field-row">
+          <div class="field">
+            <label for="f-name">称呼 <span class="req">*</span></label>
+            <input class="input" id="f-name" name="name" type="text" autocomplete="name" placeholder="怎么称呼你" aria-describedby="errName" />
+            <p class="field-error" id="errName">请填写称呼。</p>
+          </div>
+          <div class="field">
+            <label for="f-contact">联系方式 <span class="req">*</span></label>
+            <input class="input" id="f-contact" name="contact" type="text" autocomplete="email" placeholder="邮箱或手机，任选一种" aria-describedby="errContact" />
+            <p class="field-error" id="errContact">请填写联系方式。</p>
+          </div>
         </div>
 
-        <details class="form__optional">
-          <summary>补充品牌、预算和交付时间（选填）</summary>
-          <div class="field" data-field="company">
-            <label for="f-company">公司 / 品牌</label>
-            <input id="f-company" name="company" type="text" maxlength="80" autocomplete="organization" placeholder="选填">
-          </div>
-          <div class="form__row">
-            <div class="field">
-              <label for="f-budget">预算范围</label>
-              <select id="f-budget" name="budget">
-                <option value="暂不确定">暂不确定</option>
-                <option value="1 万以内">1 万以内</option>
-                <option value="1–3 万">1–3 万</option>
-                <option value="3–6 万">3–6 万</option>
-                <option value="6 万以上">6 万以上</option>
-                <option value="按方案评估">按方案评估</option>
-              </select>
-            </div>
-            <div class="field">
-              <label for="f-deadline">期望交付时间</label>
-              <input id="f-deadline" name="deadline" type="text" maxlength="40" placeholder="例如：两周内 / 下月上线">
-            </div>
+        <div class="field">
+          <label for="f-need">需求说明 <span class="req">*</span></label>
+          <textarea class="textarea" id="f-need" name="need" rows="4" placeholder="想做什么、投放在哪、已有哪类素材？" aria-describedby="errNeed needHint"></textarea>
+          <p class="field-error" id="errNeed">请至少填写 6 个字。</p>
+          <p class="field-hint" id="needHint">请勿填写账号密码或验证码。</p>
+        </div>
+
+        <details class="form-optional" id="options">
+          <summary>补充品牌、预算与交付时间（选填）</summary>
+          <div class="opts">
+            <div><label for="f-company">公司或品牌</label><input class="input" id="f-company" name="company" type="text" placeholder="选填" /></div>
+            <div><label for="f-budget">预算范围</label><select class="select" id="f-budget" name="budget"><option value="暂不确定">暂不确定</option><option value="1 万元以内">1 万元以内</option><option value="1–5 万元">1–5 万元</option><option value="5 万元以上">5 万元以上</option></select></div>
+            <div><label for="f-deadline">期望交付时间</label><input class="input" id="f-deadline" name="deadline" type="text" placeholder="例如两周内" /></div>
           </div>
         </details>
 
-        <div class="hp" aria-hidden="true">
-          <label for="f-website">Website</label>
-          <input id="f-website" name="website" type="text" tabindex="-1" autocomplete="off">
-        </div>
+        <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;opacity:0;height:1px;width:1px" />
+        <input type="hidden" name="productType" value="待确认" />
+        <input type="hidden" name="skill" value="" />
+        <input type="hidden" name="workId" value="" />
+        <input type="hidden" name="deliveryMode" value="" />
+        <input type="hidden" name="source" value="contact-form" />
 
-        <input type="hidden" name="productType" data-h-product value="待确认">
-        <input type="hidden" name="skill" data-h-skill value="">
-        <input type="hidden" name="workId" data-h-work value="">
-        <input type="hidden" name="source" data-h-source value="contact-form">
-
-        <div class="form__submit">
-          <button class="btn btn--primary" type="submit" data-submit>提交需求</button>
-          <span class="form__note">提交后我们会人工联系你确认范围与报价。这一步不产生任何费用。</span>
-        </div>
-        <div class="form__result" data-result role="status"></div>
+        <div class="form-result" id="studioResult" role="status" aria-live="polite"></div>
+        <div class="contact-submit"><button class="btn-p" type="submit" id="studioSubmit">提交需求</button></div>
+        <p class="form-note"><strong>联系方式仅限本次沟通。提交不下单、不收费。由人工联系你，确认范围后再报价。</strong><br />付费生成或发布需要另行授权。请勿填写账号密码或验证码。</p>
       </form>
     </div>
   </section>
@@ -406,54 +544,196 @@
 
 <footer class="site-footer">
   <div class="wrap">
-    <div class="footer__grid">
-      <div class="footer__brand">
-        <a class="brand" href="index.html">
-          <span class="brand__mark" aria-hidden="true"></span>
-          <span class="brand__text">AI 视频工坊<span>SKILL STUDIO</span></span>
-        </a>
-        <p>短视频生产流程、可复用 Skill 与成片制作。自动的是重复劳动，判断留给人。</p>
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a class="brand" href="#top"><img src="assets/morain-logo.png" width="32" height="32" alt="" /><span>AI 视频工坊</span><small>SKILL STUDIO</small></a>
+        <p>短视频制作、技能定制和流程搭建。自动的是重复劳动，判断留给人。</p>
       </div>
-      <div class="footer__col">
-        <h4>站点</h4>
-        <a href="#works">作品</a>
-        <a href="#process">自动化流程</a>
-        <a href="#skills">Skills</a>
-        <a href="#services">服务</a>
-      </div>
-      <div class="footer__col">
-        <h4>联系</h4>
-        <a href="#contact">提交需求</a>
-        <a href="#faq">常见问题</a>
-        <a href="admin.html" rel="nofollow">运营后台</a>
+      <div class="footer-cols">
+        <div class="footer-col"><h4>作品</h4><a href="#works">作品</a><a href="#process">自动化流程</a><a href="#skills">技能库</a><a href="#services">服务</a></div>
+        <div class="footer-col"><h4>咨询</h4><a href="#contact">提交需求</a><a href="#faq">常见问题</a><a href="admin.html" rel="nofollow">运营后台</a></div>
+        <div class="footer-col"><h4>工作室</h4><a href="https://morain.xin/">Morain Lab</a><a href="https://morain.xin/support.html">支持与反馈</a><a href="mailto:contact@morain.xin">邮件联系</a></div>
       </div>
     </div>
-    <div class="footer__bottom">
-      <span>© <span data-year>2026</span> AI 视频工坊 · 样片为团队制作示例</span>
+    <div class="footer-bottom">
+      <span>© 2026 AI 视频工坊 · 样片为团队制作示例</span>
       <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">浙ICP备2026054006号-1</a>
       <a href="https://beian.mps.gov.cn/#/query/webSearch?code=33018302002093" target="_blank" rel="noopener noreferrer">浙公网安备33018302002093号</a>
     </div>
   </div>
 </footer>
 
-<dialog class="work-dialog" id="work-dialog" aria-labelledby="work-dialog-title">
-  <div class="work-dialog__grid">
-    <div class="work-dialog__media">
-      <span data-video-error role="status" hidden>视频暂时无法播放，请重新打开或稍后再试。</span>
-      <video id="dialog-video" controls playsinline preload="metadata"></video>
+<!-- ================= 移动菜单 ================= -->
+<dialog class="mobile-menu" id="mobileMenu" aria-label="站点菜单">
+  <div class="mobile-menu__top">
+    <a class="brand" href="#top" data-menu-close><img src="assets/morain-logo.png" width="32" height="32" alt="" /><span>AI 视频工坊</span><small>SKILL STUDIO</small></a>
+    <button class="mobile-menu__close" type="button" data-menu-close>关闭</button>
+  </div>
+  <nav class="mobile-menu__body" aria-label="移动导航">
+    <a href="#works" data-menu-close>作品<span>9 条样片</span></a>
+    <a href="#process" data-menu-close>自动化流程<span>六步交付</span></a>
+    <a href="#skills" data-menu-close>技能库<span>六项环节</span></a>
+    <a href="#services" data-menu-close>服务<span>四种交付</span></a>
+    <a href="#faq" data-menu-close>常见问题<span>合作与授权</span></a>
+    <a href="#contact" class="mobile-menu__cta" data-menu-close>咨询制作</a>
+  </nav>
+</dialog>
+
+<!-- ================= 播放器 G09–G14 ================= -->
+<dialog class="full" id="playerDialog" aria-label="样片播放器">
+  <div class="full-top">
+    <div class="full-top__left"><b id="playerIndex">01 / 09</b><span id="playerTimeLabel">00:00 / 00:30</span></div>
+    <div style="display:flex;gap:8px"><button type="button" id="playerBack">← 返回样片集</button><button type="button" data-close-dialog>关闭</button></div>
+  </div>
+  <div class="full-body">
+    <div class="player-stage" id="playerStage">
+      <video id="playerVideo" preload="none" playsinline controls tabindex="-1"></video>
+      <div class="player-poster" id="playerPoster">
+        <img id="playerPosterImg" src="" alt="" />
+        <div class="player-mid" id="playerMid">
+          <h3 id="playerPosterTitle">旧衣箱上的机械鸟</h3>
+          <p>点击播放后再加载影片，不会自动出声。</p>
+          <button class="btn-p" type="button" id="playerStart">播放样片</button>
+        </div>
+      </div>
+      <div class="player-missing" id="playerMissing">
+        <h3>封面暂不可用</h3>
+        <p>不影响播放样片。</p>
+        <button class="btn-p btn-sm" type="button" id="playerMissingPlay">播放样片</button>
+      </div>
+      <div class="player-state" id="playerLoading" role="status" aria-live="polite">
+        <span class="spinner" aria-hidden="true"></span>
+        <h3>正在加载样片</h3>
+        <p>可以先看作品介绍。</p>
+      </div>
+      <div class="player-state" id="playerFailed" role="alert">
+        <h3>样片暂时无法播放</h3>
+        <p id="playerFailedDesc">请检查网络后再试，或先咨询同款制作。</p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">
+          <button class="btn-p btn-sm" type="button" id="playerRetry">重新加载</button>
+          <button class="btn-g btn-sm" type="button" id="playerFailAsk">咨询同款制作</button>
+        </div>
+      </div>
     </div>
-    <div class="work-dialog__body">
-      <button class="work-dialog__close" type="button" data-dialog-close aria-label="关闭">✕</button>
-      <div class="work-dialog__tags" data-d-tags></div>
-      <h3 id="work-dialog-title" data-d-title>作品</h3>
-      <a class="btn btn--primary btn--sm" href="#contact" id="dialog-cta" data-cta data-type="成品视频" data-workid="">做一条同规格的片子</a>
-      <p data-d-desc></p>
-      <p class="work-dialog__note" data-d-note hidden></p>
-      <ul class="spec-list" data-d-specs></ul>
+    <div class="player-info">
+      <p class="kicker" id="playerKicker">用户案例 / 展览导赏 / 上海美术馆</p>
+      <h2 id="playerTitle">旧衣箱上的机械鸟</h2>
+      <p id="playerDesc">跟着细线和双翼，走近王从义的《飞翔的幻想》。影片由现场照片生成，观众、运镜与环境声为情景演绎。</p>
+      <div class="player-acts">
+        <button class="btn-p" type="button" id="playerAsk">咨询同款制作</button>
+        <button class="btn-g" type="button" id="playerDocent" hidden>互动讲解 · 看原照</button>
+        <button class="btn-g" type="button" id="playerPickSkill">选单项</button>
+      </div>
+      <p class="player-foot">本页不自动播放、不自动出声；只有点击播放后才请求影片文件。样片中的品牌和门店不代表合作关系。</p>
     </div>
   </div>
 </dialog>
 
-<script src="assets/app.js?v=launch-3" defer></script>
+<!-- ================= 互动看展 G15/G16 ================= -->
+<dialog class="full" id="docentDialog" aria-label="互动看展">
+  <div class="full-top">
+    <div class="full-top__left"><b>互动看展</b><span>上海美术馆</span></div>
+    <button type="button" data-close-dialog>关闭</button>
+  </div>
+  <div class="full-body wide">
+    <div class="exhibit-grid">
+      <div>
+        <div class="exhibit-photo" id="exhibitPhoto">
+          <img src="assets/posters/exhibit.jpg" width="1200" height="1600" alt="上海美术馆内，旧衣箱上的机械鸟装置：双翼、细线与旧衣箱" />
+          <button class="hotspot" type="button" style="left:56%;top:83%" data-spot="1" aria-label="编号 1 衣箱" aria-pressed="false">1</button>
+          <button class="hotspot" type="button" style="left:64%;top:30%" data-spot="2" aria-label="编号 2 细线" aria-pressed="false">2</button>
+          <button class="hotspot" type="button" style="left:21%;top:25%" data-spot="3" aria-label="编号 3 双翼" aria-pressed="false">3</button>
+        </div>
+        <p class="exhibit-foot">王从义《梦想再造实验室系列之飞翔的幻想》<br />第四届上海艺术设计大展 · 2026 年 4 月 25 日摄<br />图为现场照。影片的观众、运镜与环境声为演绎。</p>
+      </div>
+      <aside class="exhibit-side" aria-label="展品讲解">
+        <h2>找一找画面里的细节</h2>
+        <p class="meta">点击图上的编号，或从下面选择。</p>
+        <div class="exhibit-tabs">
+          <button type="button" data-spot="1" aria-pressed="true"><b>1</b><span>衣箱<small>压在地上、留着旅行痕迹的木箱</small></span></button>
+          <button type="button" data-spot="2" aria-pressed="false"><b>2</b><span>细线<small>把双翼牵在一起的几根细线</small></span></button>
+          <button type="button" data-spot="3" aria-pressed="false"><b>3</b><span>双翼<small>一高一低、像要离开衣箱的翼片</small></span></button>
+        </div>
+        <div class="exhibit-copy" id="docentCopy" aria-live="polite">
+          <h3>1 · 衣箱</h3>
+          <p>胡桃木色的旧衣箱托住整件装置，箱扣和提手还保留着旅行的痕迹。它把“远行”的记忆压在地面上，也给上方的机械鸟一个起点。</p>
+        </div>
+        <div class="exhibit-act">
+          <button class="btn-p btn-sm" type="button" id="docentRead">听完整讲解</button>
+          <button class="btn-g btn-sm" type="button" id="docentSlow" aria-pressed="false">慢速细看</button>
+        </div>
+        <div class="quiz">
+          <h3>考考眼力 · 哪边的翼尖更低？</h3>
+          <p>对照原照，看看两侧展开的翼尖。</p>
+          <div class="opt"><button type="button" data-quiz="left">左边</button><button type="button" data-quiz="right">右边</button></div>
+          <p class="ans" id="quizAns" role="status"></p>
+        </div>
+        <p class="exhibit-foot">讲解为看展示意文案，非艺术家本人陈述；展品信息以现场展签与报道为准。<br /><a href="https://www.why.com.cn/wx/article/2026/01/16/17685440991126768877.html" target="_blank" rel="noopener noreferrer">读《青年报》现场报道 ↗</a></p>
+      </aside>
+    </div>
+  </div>
+</dialog>
+
+<!-- ================= 技能详情 G35/G36 ================= -->
+<dialog class="full" id="skillDialog" aria-label="技能详情">
+  <div class="full-top">
+    <div class="full-top__left"><b>技能库</b><span id="skillDialogCrumb">后期剪辑与审片</span></div>
+    <button type="button" data-close-dialog>关闭</button>
+  </div>
+  <div class="full-body">
+    <div class="sheet">
+      <p class="eyebrow" id="skillDialogK">单项服务</p>
+      <h2 id="skillDialogTitle">后期剪辑与审片</h2>
+      <p class="lead" id="skillDialogLead">只修一处剪点，或完成剪辑、混音和字幕。</p>
+      <div class="kv">
+        <b>提供</b><span id="skillDialogProvide">素材或现有成片、目标规格。修剪点时附时间线和想听清的那句原话。</span>
+        <b>交付</b><span id="skillDialogDeliver">按需交成片或审片记录，写明问题时码和未验项。</span>
+      </div>
+      <div class="cut-demo" id="cutDemo">
+        <p class="k">剪点示意</p>
+        <p class="line">原句“十五块”</p>
+        <div class="cut-chars" aria-label="原句 十五块，保留尾字 块"><span>十</span><span>五</span><span class="keep">块</span></div>
+        <p>保留尾字“块”，再回听整句。上方剪点为讲解示例，与所选样片内容无关。</p>
+      </div>
+      <div class="cut-demo" id="refDemo" hidden>
+        <p class="k">已选参考</p>
+        <p class="line" id="skillDialogRefTitle">旧衣箱上的机械鸟</p>
+        <p id="skillDialogRefNote">带片咨询这一项时，会在需求中附上作品与片号；多选或整套不附片。</p>
+      </div>
+      <p class="lead" id="skillDialogExtra" style="font-size:13px;color:var(--muted)">声画同版验收后，再做发布预检。</p>
+      <div class="sheet-acts">
+        <button class="btn-p" type="button" id="skillDialogAsk">带片咨询这一项</button>
+        <button class="btn-g" type="button" id="skillDialogToggle">改为多选组合</button>
+        <button class="btn-t" type="button" data-close-dialog>返回技能库</button>
+      </div>
+      <p class="fine">提交需求不收费；确认范围后再报价。发布、换号、定时和付费生成需另行授权。</p>
+    </div>
+  </div>
+</dialog>
+
+<!-- ================= 交付方式 G44 ================= -->
+<dialog class="full" id="deliveryDialog" aria-label="选择交付方式">
+  <div class="full-top">
+    <div class="full-top__left"><b>交付方式</b><span id="deliveryCrumb">后期剪辑与审片 · 旧衣箱上的机械鸟</span></div>
+    <button type="button" data-close-dialog>关闭</button>
+  </div>
+  <div class="full-body">
+    <div class="sheet">
+      <h2>需要怎样交付？</h2>
+      <p class="lead">只选择交付方式，不会提交需求。可在表单里继续修改。</p>
+      <div class="opt-list" role="radiogroup" aria-label="交付方式">
+        <label class="opt-row"><input type="radio" name="deliveryChoice" value="还没确定，先沟通" checked /><span><b>还没确定，先沟通</b><span>先说你想解决的问题，再一起决定交付物。</span></span></label>
+        <label class="opt-row"><input type="radio" name="deliveryChoice" value="一次代办" /><span><b>一次代办</b><span>只交本次成片或审片记录，按约定范围验收。</span></span></label>
+        <label class="opt-row"><input type="radio" name="deliveryChoice" value="定制可复用技能" /><span><b>定制可复用技能</b><span>交付技能文件、说明、示例和验收清单。</span></span></label>
+      </div>
+      <p class="fine">此处只选择交付方式，不提交需求；提交后由人工联系确认范围与报价。</p>
+      <div class="sheet-acts"><button class="btn-p" type="button" id="deliveryConfirm">确认交付方式</button><button class="btn-t" type="button" data-close-dialog>取消</button></div>
+    </div>
+  </div>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="assets/works-data.js"></script>
+<script src="assets/app.js"></script>
 </body>
 </html>
